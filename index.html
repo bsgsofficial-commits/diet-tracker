@@ -3,656 +3,426 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-    <title>Performance Kitchen - Lean Bulk Dashboard</title>
+    <title>Performance Kitchen - Advanced Bulk Engine</title>
     
-    <!-- Mobile Standalone & App Capabilities -->
+    <!-- Mobile PWA Capabilities -->
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    <meta name="apple-mobile-web-app-title" content="Bulk Tracker">
+    <meta name="apple-mobile-web-app-title" content="Bulk Engine">
     <meta name="mobile-web-app-capable" content="yes">
     
-    <!-- App Icons (Standard iOS fallback) -->
-    <link rel="apple-touch-icon" href="https://img.icons8.com/color/192/dumbbell.png">
-    
-    <!-- Tailwind CSS -->
+    <!-- Tailwind CSS & Lucide Icons -->
     <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Lucide Icons -->
     <script src="https://unpkg.com/lucide@latest"></script>
     <style>
         @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap');
-        body {
-            font-family: 'Plus Jakarta Sans', sans-serif;
-            -webkit-tap-highlight-color: transparent;
-        }
-        /* Custom scrollbar */
-        ::-webkit-scrollbar {
-            width: 6px;
-        }
-        ::-webkit-scrollbar-track {
-            background: #f1f5f9;
-        }
-        ::-webkit-scrollbar-thumb {
-            background: #cbd5e1;
-            border-radius: 4px;
-        }
-        ::-webkit-scrollbar-thumb:hover {
-            background: #94a3b8;
-        }
-        /* Extra safe padding for iOS notched screens in standalone mode */
-        @supports (padding-top: env(safe-area-inset-top)) {
-            .safe-pt {
-                padding-top: calc(env(safe-area-inset-top) + 1rem);
-            }
-        }
+        body { font-family: 'Plus Jakarta Sans', sans-serif; -webkit-tap-highlight-color: transparent; }
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: #f1f5f9; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+        @supports (padding-top: env(safe-area-inset-top)) { .safe-pt { padding-top: calc(env(safe-area-inset-top) + 1rem); } }
     </style>
 </head>
 <body class="bg-slate-50 text-slate-900 min-h-screen flex flex-col antialiased pb-20">
 
-    <!-- Header / Navigation -->
+    <!-- App Header -->
     <header class="bg-white border-b border-slate-200 sticky top-0 z-50 shadow-sm safe-pt">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col sm:flex-row justify-between items-center gap-4">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col md:flex-row justify-between items-center gap-4">
             <div class="flex items-center gap-3">
-                <div class="bg-emerald-600 text-white p-2.5 rounded-xl shadow-md shadow-emerald-200">
-                    <i data-lucide="dumbbell" class="w-6 h-6"></i>
+                <div class="bg-emerald-600 text-white p-2.5 rounded-xl shadow-md">
+                    <i data-lucide="activity" class="w-6 h-6"></i>
                 </div>
                 <div>
-                    <h1 class="text-xl font-extrabold text-slate-900 tracking-tight">THE PERFORMANCE KITCHEN</h1>
-                    <p class="text-xs text-slate-500 font-medium">Lean Bulk Protocol • High Metabolism</p>
+                    <h1 class="text-xl font-extrabold tracking-tight text-slate-900">PERFORMANCE KITCHEN PRO</h1>
+                    <p class="text-xs text-slate-500 font-bold uppercase tracking-wider">Advanced Lean Bulk Core</p>
                 </div>
             </div>
             
-            <!-- Quick Profile Chips -->
             <div class="flex flex-wrap gap-2 items-center text-xs font-semibold text-slate-600">
-                <span class="bg-slate-100 px-3 py-1.5 rounded-full border border-slate-200/60 flex items-center gap-1.5">
-                    <i data-lucide="user" class="w-3.5 h-3.5 text-slate-400"></i> Age: 25 Yrs
-                </span>
-                <span class="bg-slate-100 px-3 py-1.5 rounded-full border border-slate-200/60 flex items-center gap-1.5">
-                    <i data-lucide="scale" class="w-3.5 h-3.5 text-slate-400"></i> Weight: 62 kg
-                </span>
-                <span class="bg-slate-100 px-3 py-1.5 rounded-full border border-slate-200/60 flex items-center gap-1.5">
-                    <i data-lucide="ruler" class="w-3.5 h-3.5 text-slate-400"></i> Height: 172 cm
+                <span class="bg-slate-100 px-3 py-1.5 rounded-full border border-slate-200 flex items-center gap-1.5">
+                    <i data-lucide="scale" class="w-3.5 h-3.5 text-emerald-600"></i> Current: <span id="header-weight">62.0</span> kg
                 </span>
                 <span class="bg-emerald-50 text-emerald-700 px-3 py-1.5 rounded-full border border-emerald-100 flex items-center gap-1.5">
-                    <i data-lucide="target" class="w-3.5 h-3.5 text-emerald-500"></i> Target: 3,080 kcal
+                    <i data-lucide="zap" class="w-3.5 h-3.5 text-emerald-500"></i> Active Target: <span id="header-target-cal">3080</span> kcal
                 </span>
             </div>
         </div>
     </header>
 
-    <!-- Main Content Grid -->
+    <!-- Main Workspace -->
     <main class="flex-grow max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 w-full grid grid-cols-1 lg:grid-cols-12 gap-6">
         
-        <!-- Left Column: Controls & Overall Progress (4 Cols) -->
+        <!-- Left Sidebar: Macro Meters & Weight Log (4 Columns) -->
         <section class="lg:col-span-4 flex flex-col gap-6">
             
-            <!-- Mode Switcher -->
+            <!-- Day Selector -->
             <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-sm">
-                <h2 class="text-sm font-bold text-slate-400 uppercase tracking-wider mb-3">Daily Energy Mode</h2>
-                <div class="grid grid-cols-2 gap-2 bg-slate-100 p-1.5 rounded-xl">
-                    <button id="btn-training-day" onclick="switchMode('training')" class="py-2.5 px-4 rounded-lg font-bold text-sm transition-all duration-200 flex items-center justify-center gap-2 shadow-sm bg-white text-emerald-700">
+                <div class="grid grid-cols-2 gap-2 bg-slate-100 p-1 rounded-xl">
+                    <button id="btn-training-day" onclick="switchMode('training')" class="py-2.5 px-4 rounded-lg font-bold text-sm transition-all shadow-sm bg-white text-emerald-700 flex items-center justify-center gap-2">
                         <i data-lucide="zap" class="w-4 h-4"></i> Training Day
                     </button>
-                    <button id="btn-rest-day" onclick="switchMode('rest')" class="py-2.5 px-4 rounded-lg font-bold text-sm transition-all duration-200 flex items-center justify-center gap-2 text-slate-600 hover:text-slate-900">
+                    <button id="btn-rest-day" onclick="switchMode('rest')" class="py-2.5 px-4 rounded-lg font-bold text-sm transition-all text-slate-600 hover:text-slate-900 flex items-center justify-center gap-2">
                         <i data-lucide="moon" class="w-4 h-4"></i> Rest Day
                     </button>
                 </div>
             </div>
 
-            <!-- Global Macro Target Rings & Progress -->
-            <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm relative overflow-hidden">
+            <!-- Kinetic Macro Status Board -->
+            <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm">
                 <div class="flex justify-between items-center mb-4">
-                    <h2 class="text-sm font-bold text-slate-400 uppercase tracking-wider">Macros Consumed</h2>
-                    <button onclick="resetConsumption()" class="text-xs text-red-500 hover:text-red-600 font-semibold flex items-center gap-1">
-                        <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i> Clear Progress
-                    </button>
+                    <h2 class="text-xs font-bold text-slate-400 uppercase tracking-wider">Metabolic Inventory</h2>
+                    <span id="date-badge" class="text-xxs font-extrabold text-slate-500 bg-slate-100 px-2 py-0.5 rounded">Active Today</span>
                 </div>
 
-                <!-- Circular Progress Ring (Calories) -->
-                <div class="flex flex-col items-center justify-center py-4 relative">
+                <div class="flex flex-col items-center justify-center py-2">
                     <div class="relative w-40 h-40 flex items-center justify-center">
                         <svg class="w-full h-full transform -rotate-90">
-                            <!-- Track Circle -->
-                            <circle cx="80" cy="80" r="70" stroke-width="12" stroke="#f1f5f9" fill="transparent"/>
-                            <!-- Active Circle -->
-                            <circle id="calorie-ring" cx="80" cy="80" r="70" stroke-width="12" stroke="#059669" fill="transparent" stroke-dasharray="440" stroke-dashoffset="440" class="transition-all duration-500 ease-out"/>
+                            <circle cx="80" cy="80" r="70" stroke-width="10" stroke="#f1f5f9" fill="transparent"/>
+                            <circle id="calorie-ring" cx="80" cy="80" r="70" stroke-width="10" stroke="#059669" fill="transparent" stroke-dasharray="440" stroke-dashoffset="440" class="transition-all duration-300"/>
                         </svg>
-                        <div class="absolute flex flex-col items-center justify-center text-center">
-                            <span id="consumed-calories" class="text-3xl font-extrabold text-slate-800">0</span>
-                            <span class="text-slate-400 text-xs font-bold uppercase tracking-wider">of <span id="target-calories">3080</span> kcal</span>
+                        <div class="absolute text-center">
+                            <span id="consumed-calories" class="text-3xl font-extrabold tracking-tight text-slate-800">0</span>
+                            <p class="text-slate-400 text-xxs font-bold uppercase tracking-wider">/ <span id="target-calories">3080</span> Kcal</p>
                         </div>
                     </div>
                 </div>
 
-                <!-- Linear Macro Progress Bars -->
-                <div class="space-y-4 mt-2">
-                    <!-- Protein -->
+                <!-- Linear Macro Pools -->
+                <div class="space-y-3.5 mt-4">
                     <div>
-                        <div class="flex justify-between text-xs font-bold mb-1.5">
-                            <span class="text-slate-600 flex items-center gap-1.5">
-                                <span class="w-2.5 h-2.5 bg-indigo-500 rounded-full"></span> Protein
-                            </span>
+                        <div class="flex justify-between text-xs font-bold mb-1">
+                            <span class="text-slate-600 flex items-center gap-1.5"><span class="w-2 h-2 bg-indigo-500 rounded-full"></span>Protein</span>
                             <span class="text-slate-900"><span id="consumed-protein">0</span>g / <span id="target-protein">168</span>g</span>
                         </div>
-                        <div class="w-full bg-slate-100 rounded-full h-2 overflow-hidden">
-                            <div id="bar-protein" class="bg-indigo-500 h-2 rounded-full transition-all duration-500 ease-out" style="width: 0%"></div>
+                        <div class="w-full bg-slate-100 h-2 rounded-full overflow-hidden">
+                            <div id="bar-protein" class="bg-indigo-500 h-full transition-all duration-300" style="width: 0%"></div>
                         </div>
                     </div>
-
-                    <!-- Carbs -->
                     <div>
-                        <div class="flex justify-between text-xs font-bold mb-1.5">
-                            <span class="text-slate-600 flex items-center gap-1.5">
-                                <span class="w-2.5 h-2.5 bg-amber-500 rounded-full"></span> Carbohydrates
-                            </span>
+                        <div class="flex justify-between text-xs font-bold mb-1">
+                            <span class="text-slate-600 flex items-center gap-1.5"><span class="w-2 h-2 bg-amber-500 rounded-full"></span>Carbohydrates</span>
                             <span class="text-slate-900"><span id="consumed-carbs">0</span>g / <span id="target-carbs">357</span>g</span>
                         </div>
-                        <div class="w-full bg-slate-100 rounded-full h-2 overflow-hidden">
-                            <div id="bar-carbs" class="bg-amber-500 h-2 rounded-full transition-all duration-500 ease-out" style="width: 0%"></div>
+                        <div class="w-full bg-slate-100 h-2 rounded-full overflow-hidden">
+                            <div id="bar-carbs" class="bg-amber-500 h-full transition-all duration-300" style="width: 0%"></div>
                         </div>
                     </div>
-
-                    <!-- Fats -->
                     <div>
-                        <div class="flex justify-between text-xs font-bold mb-1.5">
-                            <span class="text-slate-600 flex items-center gap-1.5">
-                                <span class="w-2.5 h-2.5 bg-rose-500 rounded-full"></span> Fats
-                            </span>
+                        <div class="flex justify-between text-xs font-bold mb-1">
+                            <span class="text-slate-600 flex items-center gap-1.5"><span class="w-2 h-2 bg-rose-500 rounded-full"></span>Fats</span>
                             <span class="text-slate-900"><span id="consumed-fats">0</span>g / <span id="target-fats">85</span>g</span>
                         </div>
-                        <div class="w-full bg-slate-100 rounded-full h-2 overflow-hidden">
-                            <div id="bar-fats" class="bg-rose-500 h-2 rounded-full transition-all duration-500 ease-out" style="width: 0%"></div>
+                        <div class="w-full bg-slate-100 h-2 rounded-full overflow-hidden">
+                            <div id="bar-fats" class="bg-rose-500 h-full transition-all duration-300" style="width: 0%"></div>
                         </div>
                     </div>
                 </div>
             </div>
 
-            <!-- Fluid Hydration Target -->
+            <!-- Biometric Weight Progress Engine -->
             <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm">
-                <div class="flex justify-between items-center mb-3">
-                    <h2 class="text-sm font-bold text-slate-400 uppercase tracking-wider">Water & Creatine Hydration</h2>
-                    <span class="text-xs font-extrabold text-blue-600 bg-blue-50 px-2 py-1 rounded-md">Goal: 4.0L</span>
+                <h2 class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-3">Biometric Velocity Tracker</h2>
+                <div class="flex gap-2 mb-4">
+                    <input type="number" id="weight-input" step="0.1" placeholder="Log weight (kg)" class="w-full bg-slate-50 border border-slate-200 text-sm font-semibold rounded-xl p-2.5 focus:outline-none focus:border-emerald-500">
+                    <button onclick="logWeight()" class="bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs px-4 rounded-xl transition-all">Log</button>
                 </div>
-                <p class="text-xs text-slate-500 mb-4 leading-relaxed">High carbs and creatine pulls excess water into cells. Avoid neuromuscular exhaustion by ensuring consistent hydration.</p>
                 
-                <div class="flex items-center gap-4 mb-4">
-                    <div class="bg-blue-50 text-blue-600 p-3 rounded-xl">
-                        <i data-lucide="droplet" class="w-6 h-6 animate-pulse"></i>
+                <div class="bg-slate-50 rounded-xl p-3 border border-slate-100 text-xs">
+                    <div class="flex justify-between py-1 border-b border-slate-200/60 font-semibold text-slate-600">
+                        <span>Baseline (Target Launch):</span>
+                        <span class="text-slate-900">62.0 kg</span>
                     </div>
-                    <div>
-                        <span id="water-intake" class="text-2xl font-extrabold text-slate-800">0.0</span> <span class="text-slate-400 font-bold text-sm">/ 4.0 Liters</span>
-                        <div class="w-32 bg-slate-100 h-1.5 rounded-full mt-1 overflow-hidden">
-                            <div id="water-bar" class="bg-blue-500 h-full transition-all duration-300" style="width: 0%"></div>
-                        </div>
+                    <div class="flex justify-between py-1 font-semibold text-slate-600">
+                        <span>Net Vector Variance:</span>
+                        <span id="weight-variance" class="text-emerald-600">+0.00 kg</span>
                     </div>
-                </div>
-
-                <div class="grid grid-cols-2 gap-2">
-                    <button onclick="addWater(0.25)" class="py-2 px-3 border border-blue-200 hover:bg-blue-50 text-blue-600 font-bold text-xs rounded-xl flex items-center justify-center gap-1 transition-all">
-                        +250ml Glass
-                    </button>
-                    <button onclick="addWater(1.0)" class="py-2 px-3 bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs rounded-xl flex items-center justify-center gap-1 transition-all">
-                        +1.0L Shaker
-                    </button>
                 </div>
             </div>
         </section>
 
-        <!-- Right Column: Timeline & Interactive Swapper (8 Cols) -->
+        <!-- Right Content Block: High-Customization Timeline (8 Columns) -->
         <section class="lg:col-span-8 flex flex-col gap-6">
             
-            <!-- Quick Sandbox Swap Tool -->
-            <div class="bg-gradient-to-r from-slate-900 to-slate-800 p-6 rounded-3xl text-white shadow-xl relative overflow-hidden">
-                <div class="absolute top-0 right-0 p-8 opacity-10 pointer-events-none">
-                    <i data-lucide="git-compare" class="w-32 h-32"></i>
-                </div>
+            <!-- Real-time Instruction Box -->
+            <div class="bg-gradient-to-r from-slate-900 to-slate-800 p-5 rounded-3xl text-white shadow-lg relative overflow-hidden">
                 <div class="relative z-10">
-                    <span class="bg-emerald-500/20 text-emerald-300 text-xxs font-extrabold px-2.5 py-1 rounded-full uppercase tracking-wider mb-2 inline-block">Sandbox Feature</span>
-                    <h2 class="text-xl font-bold tracking-tight mb-1">Meal Swapper Studio</h2>
-                    <p class="text-slate-400 text-xs mb-5">Instantly compare and test nutritional values for direct ingredient swaps.</p>
-                    
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                        <!-- Carbs Swap -->
-                        <div class="bg-white/5 p-4 rounded-2xl border border-white/10">
-                            <label class="block text-slate-400 text-xs font-bold uppercase tracking-wider mb-2">Carbohydrate Selection</label>
-                            <select id="swap-carbs-select" onchange="calculateSwaps()" class="w-full bg-slate-800 text-white font-semibold text-sm rounded-xl p-2.5 border border-white/10 focus:outline-none focus:border-emerald-500">
-                                <option value="sweet_potato">Sweet Potato (260g Boiled/Air-Fried)</option>
-                                <option value="roti">Chapatis/Rotis (3 Medium)</option>
-                                <option value="rice">White Basmati Rice (2 Cups Cooked)</option>
-                            </select>
-                            <div id="carb-swap-result" class="mt-3 flex gap-4 text-xs font-bold text-slate-300">
-                                <!-- Populated dynamically -->
-                            </div>
-                        </div>
-
-                        <!-- Protein Swap -->
-                        <div class="bg-white/5 p-4 rounded-2xl border border-white/10">
-                            <label class="block text-slate-400 text-xs font-bold uppercase tracking-wider mb-2">Protein Source Selection</label>
-                            <select id="swap-protein-select" onchange="calculateSwaps()" class="w-full bg-slate-800 text-white font-semibold text-sm rounded-xl p-2.5 border border-white/10 focus:outline-none focus:border-emerald-500">
-                                <option value="chicken">Chicken Breast (150g Raw Weight)</option>
-                                <option value="fish">Grilled Fish (150g Salmon/Surmai/Rohu)</option>
-                                <option value="paneer">Paneer (175g Raw - High Fat)</option>
-                                <option value="tofu">Tofu (200g Raw - Lean)</option>
-                            </select>
-                            <div id="protein-swap-result" class="mt-3 flex gap-4 text-xs font-bold text-slate-300">
-                                <!-- Populated dynamically -->
-                            </div>
-                        </div>
-                    </div>
+                    <span class="bg-emerald-500/20 text-emerald-400 text-xxs font-extrabold px-2.5 py-1 rounded-full uppercase tracking-wider mb-2 inline-block">App Engine Rule</span>
+                    <h2 class="text-lg font-bold tracking-tight">Adaptive Macro Core</h2>
+                    <p class="text-slate-400 text-xs mt-1 leading-relaxed">Change your meal variant using the option selectors below. The dashboard dynamically updates targets and recalculates execution metrics instantly.</p>
                 </div>
             </div>
 
-            <!-- Workout Schedule Timeline -->
+            <!-- Interactive Timeline Layout -->
             <div class="flex flex-col gap-4">
-                <div class="flex justify-between items-center">
-                    <h2 class="text-lg font-bold text-slate-800 tracking-tight flex items-center gap-2">
-                        <i data-lucide="calendar" class="w-5 h-5 text-emerald-600"></i> Daily Meal & Timing Timeline
-                    </h2>
-                    <span class="text-xs text-slate-500 font-bold">Shift: 11:00 AM - 8:00 PM</span>
-                </div>
+                <h2 class="text-base font-bold text-slate-800 tracking-tight flex items-center gap-2">
+                    <i data-lucide="layers" class="w-5 h-5 text-emerald-600"></i> Adaptive Macro Timeline
+                </h2>
 
-                <!-- Custom Meal Cards Container -->
-                <div id="meals-container" class="space-y-4">
-                    <!-- Javascript will inject meal cards here dynamically based on current selected mode -->
+                <div id="dynamic-meals-box" class="space-y-4">
+                    <!-- Controlled Dynamically via JS Logic -->
                 </div>
             </div>
-
-            <!-- Supplement timing checklists -->
-            <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm">
-                <h2 class="text-sm font-bold text-slate-400 uppercase tracking-wider mb-4">Tactical Supplement Protocol</h2>
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    
-                    <div class="flex items-start gap-3 p-3.5 rounded-xl bg-slate-50 border border-slate-100">
-                        <div class="bg-emerald-100 text-emerald-800 p-2 rounded-lg mt-0.5 font-bold text-xs shrink-0 w-8 h-8 flex items-center justify-center">MB</div>
-                        <div>
-                            <h3 class="font-bold text-sm text-slate-800">MuscleBlaze Mass Gainer</h3>
-                            <p class="text-xs text-slate-500 leading-relaxed mt-1">75g with water pre-workout (7:00 AM) for instant glycogen; 75g with full-fat milk at 11:00 AM at your desk for dense calories.</p>
-                        </div>
-                    </div>
-
-                    <div class="flex items-start gap-3 p-3.5 rounded-xl bg-slate-50 border border-slate-100">
-                        <div class="bg-indigo-100 text-indigo-800 p-2 rounded-lg mt-0.5 font-bold text-xs shrink-0 w-8 h-8 flex items-center justify-center">WP</div>
-                        <div>
-                            <h3 class="font-bold text-sm text-slate-800">MB Whey & Creatine Monohydrate</h3>
-                            <p class="text-xs text-slate-500 leading-relaxed mt-1">Mix 1 scoop whey and 5g creatine directly into 200ml cold water post-workout (9:45 AM). Rapid transport via training insulin response.</p>
-                        </div>
-                    </div>
-
-                    <div class="flex items-start gap-3 p-3.5 rounded-xl bg-slate-50 border border-slate-100">
-                        <div class="bg-amber-100 text-amber-800 p-2 rounded-lg mt-0.5 font-bold text-xs shrink-0 w-8 h-8 flex items-center justify-center">SO</div>
-                        <div>
-                            <h3 class="font-bold text-sm text-slate-800">Swisse Fish Oil 1000mg</h3>
-                            <p class="text-xs text-slate-500 leading-relaxed mt-1">Take 1 capsule right after your heavy lunch (1:30 PM). Food-bound lipids maximize absorption of healthy EPA/DHA fatty acids.</p>
-                        </div>
-                    </div>
-
-                    <div class="flex items-start gap-3 p-3.5 rounded-xl bg-slate-50 border border-slate-100">
-                        <div class="bg-rose-100 text-rose-800 p-2 rounded-lg mt-0.5 font-bold text-xs shrink-0 w-8 h-8 flex items-center justify-center">MV</div>
-                        <div>
-                            <h3 class="font-bold text-sm text-slate-800">Multivitamin Advice</h3>
-                            <p class="text-xs text-slate-500 leading-relaxed mt-1">Take right after lunch with your Fish oil once purchased. Prioritize Zinc, Magnesium, and B-Complex for nervous system health.</p>
-                        </div>
-                    </div>
-
-                </div>
-            </div>
-
         </section>
     </main>
 
-    <!-- App State and Calculations script -->
     <script>
-        // Database of raw ingredients macros
-        const ingredients = {
-            gainer_water: { title: "75g MB Mass Gainer + 250ml Water", cal: 278, pro: 9, carb: 56, fat: 2 },
-            banana: { title: "1 Large Banana (~120g)", cal: 105, pro: 1.3, carb: 27, fat: 0.3 },
-            whey: { title: "1 Scoop MB Whey Protein", cal: 120, pro: 25, carb: 3, fat: 1.5 },
-            creatine: { title: "5g Creatine Monohydrate", cal: 0, pro: 0, carb: 0, fat: 0 },
-            gainer_milk: { title: "75g MB Mass Gainer", cal: 278, pro: 9, carb: 56, fat: 2 },
-            milk: { title: "250ml Full-Fat Milk", cal: 150, pro: 8, carb: 12, fat: 8 },
-            pb: { title: "1 tbsp Peanut Butter (16g)", cal: 107, pro: 4, carb: 3, fat: 9 },
-            chicken: { title: "150g Chicken Breast (Raw weight)", cal: 165, pro: 31, carb: 0, fat: 3.6 },
-            rice: { title: "2 Cups Cooked Basmati Rice (~300g)", cal: 390, pro: 8, carb: 85, fat: 1 },
-            dal: { title: "1 Bowl Cooked Dal (150g)", cal: 150, pro: 9, carb: 24, fat: 1.5 },
-            oil: { title: "1 tbsp Cooking Oil / Butter", cal: 120, pro: 0, carb: 0, fat: 14 },
-            fish_oil: { title: "1 Cap Swisse Fish Oil 1000mg", cal: 9, pro: 0, carb: 0, fat: 1 },
-            eggs: { title: "2 Whole Boiled Eggs", cal: 140, pro: 12, carb: 1, fat: 10 },
-            veggies: { title: "250g Steamed Mixed Veggies", cal: 80, pro: 3, carb: 14, fat: 0.4 },
-            olive_oil: { title: "1 tbsp Extra Virgin Olive Oil", cal: 120, pro: 0, carb: 0, fat: 14 },
-            fish: { title: "150g Grilled Fish (Salmon/Surmai/Rohu)", cal: 170, pro: 30, carb: 0, fat: 5 },
-            sweet_potato: { title: "260g Boiled/Air-Fried Sweet Potato", cal: 224, pro: 4, carb: 52, fat: 0.3 },
-            curd: { title: "1 Cup Curd (150g)", cal: 95, pro: 5, carb: 7, fat: 5 },
-            
-            // Swap alternates
-            roti: { title: "3 Medium Rotis", cal: 220, pro: 7, carb: 45, fat: 1.5 },
-            paneer: { title: "175g Raw Paneer", cal: 460, pro: 31, carb: 2, fat: 36 },
-            tofu: { title: "200g Raw Tofu", cal: 150, pro: 16, carb: 4, fat: 8 }
+        // High-Yield Clean Ingredient Master Matrix
+        const optionsDatabase = {
+            pre_workout: [
+                { id: "pw-gainer", label: "Mass Gainer (75g MB Gainer + Banana + Water)", cal: 375, pro: 12, carb: 75, fat: 1.5, note: "Fast energy glycogen without digestive load." },
+                { id: "pw-oats-whey", label: "Clean Whole Option (40g Blended Oats + 0.5 Scoop Whey)", cal: 260, pro: 18, carb: 36, fat: 3.5, note: "Subdued complex energy release, clean gastric clearance." }
+            ],
+            post_workout: [
+                { id: "post-standard", label: "Anabolic Base (1 Scoop MB Whey + 5g Creatine in Water)", cal: 120, pro: 25, carb: 3, fat: 1.5, note: "Immediate post-lift recovery trigger[cite: 1]." }
+            ],
+            office_arrival: [
+                { id: "off-gainer-milk", label: "Liquid Calorie Stack (75g MB Gainer + 250ml Milk + 1tbsp PB)", cal: 535, pro: 21, carb: 65, fat: 22, note: "Dense mid-morning micro-filtration fuel at your desk[cite: 1]." },
+                { id: "off-solid-egg-toast", label: "Solid Workplace Option (3 Egg Whites + 2 Whole Eggs + 2 Toast)", cal: 410, pro: 28, carb: 30, fat: 16, note: "Alternative solid food allocation variant." }
+            ],
+            lunch: [
+                { id: "lunch-chicken", label: "The Heavy Base (150g Chicken Breast + 2 Cups Rice + Dal + Oil + Fish Oil)", cal: 920, pro: 51, carb: 110, fat: 19, note: "Sustained fuel parameters. Take with Swisse Fish Oil[cite: 1]." },
+                { id: "lunch-fish-swap", label: "Marine Alternative (150g Steamed Fish + 2 Cups Rice + Dal + Oil + Fish Oil)", cal: 925, pro: 50, carb: 110, fat: 20, note: "Alternative high-omega baseline allocation[cite: 1]." }
+            ],
+            office_snack: [
+                { id: "snack-eggs-veg", label: "Fiber & Fats Allocation (2 Whole Eggs + 250g Veggies + 1tbsp Olive Oil)", cal: 420, pro: 15, carb: 15, fat: 28, note: "Slow digesting fat block to extend satiety limits through your shift[cite: 1]." },
+                { id: "snack-paneer-veg", label: "Vegetarian Alternate (120g Grilled Paneer + 250g Veggies)", cal: 430, pro: 24, carb: 16, fat: 30, note: "High lipid allocation variant; adapt evening fat inputs." }
+            ],
+            dinner: [
+                { id: "dinner-sweetpotato", label: "Sweet Potato Variant (150g Fish + 260g Boiled/Air-Fried Sweet Potato + Curd)", cal: 710, pro: 44, carb: 65, fat: 13, note: "Replaces standard roti framework to reduce late-night gut bloating[cite: 1]." },
+                { id: "dinner-roti-chicken", label: "Wheat Foundation (150g Chicken + 3 Ghee Rotis + 1 Cup Curd)", cal: 710, pro: 44, carb: 65, fat: 20, note: "Traditional muscle mass recovery architecture[cite: 1]." }
+            ],
+            // Dedicated Rest Day Configurations
+            rest_breakfast: [
+                { id: "rest-b1", label: "Solid Rest-Day Breakfast (3 Whole Eggs + 1 Banana + 1tbsp PB)", cal: 420, pro: 22, carb: 34, fat: 22, note: "Whole solid fuels replacing liquid gainers on rest cycles[cite: 1]." }
+            ],
+            rest_snack: [
+                { id: "rest-s1", label: "Sustained Fiber Snack (250g Veggies + 1tbsp Olive Oil)", cal: 200, pro: 3, carb: 14, fat: 14, note: "No workout energy expenditures; scaled structural balance[cite: 1]." }
+            ]
         };
 
-        // Complete Meal Schedules
-        const plans = {
+        const timelines = {
             training: {
-                targetCalories: 3080,
-                targetProtein: 168,
-                targetCarbs: 357,
-                targetFats: 85,
-                meals: [
-                    {
-                        id: "meal-1",
-                        time: "7:00 AM",
-                        title: "Pre-Workout Carb Infusion",
-                        note: "Fast energy glycogen without heavy digestion.",
-                        items: ["gainer_water", "banana"]
-                    },
-                    {
-                        id: "meal-2",
-                        time: "9:45 AM",
-                        title: "Anabolic Post-Workout Recovery",
-                        note: "Immediate fast absorption in water.",
-                        items: ["whey", "creatine"]
-                    },
-                    {
-                        id: "meal-3",
-                        time: "11:00 AM",
-                        title: "Mid-Morning Desk Fuel (Office)",
-                        note: "Heavy convenient liquid calories at desk.",
-                        items: ["gainer_milk", "milk", "pb"]
-                    },
-                    {
-                        id: "meal-4",
-                        time: "1:30 PM",
-                        title: "Lunch Base (Heavy Meal)",
-                        note: "Sustained fuel. Take with fish oil and multivitamin.",
-                        items: ["chicken", "rice", "dal", "oil", "fish_oil"]
-                    },
-                    {
-                        id: "meal-5",
-                        time: "5:30 PM",
-                        title: "Late Afternoon Fiber & Fats (Office)",
-                        note: "Slow digesting, nutrient dense block.",
-                        items: ["eggs", "veggies", "olive_oil"]
-                    },
-                    {
-                        id: "meal-6",
-                        time: "8:30 PM",
-                        title: "Restorative Dinner (Clean Swap)",
-                        note: "Using Sweet Potato instead of Roti. Easy on late stomach.",
-                        items: ["fish", "sweet_potato", "curd"]
-                    }
+                targetCalories: 3080, targetProtein: 168, targetCarbs: 357, targetFats: 85,
+                slots: [
+                    { key: "pre_workout", time: "7:00 AM", title: "Pre-Workout Fuel Slot" },
+                    { key: "post_workout", time: "9:45 AM", title: "Post-Workout Window" },
+                    { key: "office_arrival", time: "11:00 AM", title: "Desk Fuel Window" },
+                    { key: "lunch", time: "1:30 PM", title: "Lunch Matrix (Heavy)" },
+                    { key: "office_snack", time: "5:30 PM", title: "Workplace Snack Block" },
+                    { key: "dinner", time: "8:30 PM", title: "Restorative Dinner Slot" }
                 ]
             },
             rest: {
-                targetCalories: 2425,
-                targetProtein: 140,
-                targetCarbs: 220,
-                targetFats: 65,
-                meals: [
-                    {
-                        id: "meal-r1",
-                        time: "8:30 AM",
-                        title: "Solid Rest-Day Breakfast",
-                        note: "Replace morning gainers with whole solid fuels.",
-                        items: ["eggs", "banana"]
-                    },
-                    {
-                        id: "meal-r2",
-                        time: "1:30 PM",
-                        title: "Lunch Base (Sustained)",
-                        note: "Keep protein synthesis consistently elevated.",
-                        items: ["chicken", "rice", "dal", "oil", "fish_oil"]
-                    },
-                    {
-                        id: "meal-r3",
-                        time: "5:30 PM",
-                        title: "Sustained Fiber Snack",
-                        note: "No gainer shakes required since workout is zero.",
-                        items: ["veggies", "olive_oil"]
-                    },
-                    {
-                        id: "meal-r4",
-                        time: "8:30 PM",
-                        title: "Dinner Recovery Block",
-                        note: "Restorative values, low bloat sweet potatoes.",
-                        items: ["fish", "sweet_potato", "curd"]
-                    }
+                targetCalories: 2425, targetProtein: 140, targetCarbs: 220, targetFats: 65,
+                slots: [
+                    { key: "rest_breakfast", time: "8:30 AM", title: "Rest Breakfast Slot" },
+                    { key: "lunch", time: "1:30 PM", title: "Lunch Target Matrix" },
+                    { key: "rest_snack", time: "5:30 PM", title: "Mid-Evening Recovery Block" },
+                    { key: "dinner", time: "8:30 PM", title: "Night Restoration Slot" }
                 ]
             }
         };
 
-        // App State
+        // Core App Core Memory State
         let currentMode = "training";
-        let consumedMeals = {};
-        let waterIntake = 0.0;
+        let userWeight = 62.0;
+        let consumedTracker = {};
+        let variantsSelected = {
+            pre_workout: "pw-gainer", post_workout: "post-standard", office_arrival: "off-gainer-milk",
+            lunch: "lunch-chicken", office_snack: "snack-eggs-veg", dinner: "dinner-sweetpotato",
+            rest_breakfast: "rest-b1", rest_snack: "rest-s1"
+        };
+        let initializationDate = "";
 
-        // Initialize App on DOM Ready
         window.addEventListener('DOMContentLoaded', () => {
-            loadFromLocalStorage();
-            renderMeals();
-            updateProgressMetrics();
-            calculateSwaps();
+            verifyDailyRefreshCycle();
+            loadEngineState();
+            renderActiveTimeline();
+            calculateGlobalMetrics();
             lucide.createIcons();
         });
 
-        // Switch modes and repaint
+        // Auto Refresh Logic: Compares execution date to local date configuration
+        function verifyDailyRefreshCycle() {
+            const todayStr = new Date().toDateString();
+            const storedDate = localStorage.getItem('pkitchen_exec_date');
+            
+            if (storedDate && storedDate !== todayStr) {
+                // Clear active daily progress tracker objects safely
+                localStorage.removeItem('pkitchen_consumed');
+                consumedTracker = {};
+            }
+            localStorage.setItem('pkitchen_exec_date', todayStr);
+            initializationDate = todayStr;
+            document.getElementById('date-badge').innerText = todayStr;
+        }
+
         function switchMode(mode) {
             currentMode = mode;
-            
             const trBtn = document.getElementById('btn-training-day');
             const reBtn = document.getElementById('btn-rest-day');
             
             if (mode === 'training') {
-                trBtn.className = "py-2.5 px-4 rounded-lg font-bold text-sm transition-all duration-200 flex items-center justify-center gap-2 shadow-sm bg-white text-emerald-700";
-                reBtn.className = "py-2.5 px-4 rounded-lg font-bold text-sm transition-all duration-200 flex items-center justify-center gap-2 text-slate-600 hover:text-slate-900";
+                trBtn.className = "py-2.5 px-4 rounded-lg font-bold text-sm transition-all shadow-sm bg-white text-emerald-700 flex items-center justify-center gap-2";
+                reBtn.className = "py-2.5 px-4 rounded-lg font-bold text-sm transition-all text-slate-600 hover:text-slate-900 flex items-center justify-center gap-2";
             } else {
-                reBtn.className = "py-2.5 px-4 rounded-lg font-bold text-sm transition-all duration-200 flex items-center justify-center gap-2 shadow-sm bg-white text-emerald-700";
-                trBtn.className = "py-2.5 px-4 rounded-lg font-bold text-sm transition-all duration-200 flex items-center justify-center gap-2 text-slate-600 hover:text-slate-900";
+                reBtn.className = "py-2.5 px-4 rounded-lg font-bold text-sm transition-all shadow-sm bg-white text-emerald-700 flex items-center justify-center gap-2";
+                trBtn.className = "py-2.5 px-4 rounded-lg font-bold text-sm transition-all text-slate-600 hover:text-slate-900 flex items-center justify-center gap-2";
             }
 
-            renderMeals();
-            updateProgressMetrics();
-            saveToLocalStorage();
+            renderActiveTimeline();
+            calculateGlobalMetrics();
+            saveEngineState();
         }
 
-        // Render timeline based on plan state
-        function renderMeals() {
-            const container = document.getElementById('meals-container');
+        function renderActiveTimeline() {
+            const container = document.getElementById('dynamic-meals-box');
             container.innerHTML = "";
-            const activePlan = plans[currentMode];
+            const setup = timelines[currentMode];
 
-            activePlan.meals.forEach((meal, index) => {
-                const isConsumed = consumedMeals[currentMode + '-' + meal.id] || false;
+            setup.slots.forEach(slot => {
+                const options = optionsDatabase[slot.key] || [];
+                const activeId = variantsSelected[slot.key];
+                const activeOption = options.find(o => o.id === activeId) || options[0];
                 
-                // Aggregate meal metrics
-                let mealCal = 0;
-                let mealPro = 0;
-                let mealCarb = 0;
-                let mealFat = 0;
+                if (!activeOption) return;
                 
-                let itemsListHtml = "";
-                meal.items.forEach(itemKey => {
-                    const item = ingredients[itemKey];
-                    if (item) {
-                        mealCal += item.cal;
-                        mealPro += item.pro;
-                        mealCarb += item.carb;
-                        mealFat += item.fat;
-                        itemsListHtml += `
-                            <div class="flex justify-between items-center text-xs py-1.5 border-b border-slate-100 last:border-0">
-                                <span class="text-slate-600 font-semibold flex items-center gap-1.5">
-                                    <span class="w-1.5 h-1.5 bg-slate-300 rounded-full"></span> ${item.title}
-                                </span>
-                                <span class="text-slate-400 font-medium">
-                                    ${item.cal} kcal | <span class="text-indigo-600">${item.pro}g P</span> | <span class="text-amber-600">${item.carb}g C</span> | <span class="text-rose-600">${item.fat}g F</span>
-                                </span>
-                            </div>
-                        `;
-                    }
+                const trackingKey = `${currentMode}_${slot.key}_${activeOption.id}`;
+                const isChecked = consumedTracker[trackingKey] || false;
+
+                // Build option selections dropdown string
+                let selectionDropdownHtml = `<select onchange="updateSlotVariant('${slot.key}', this.value)" class="bg-slate-100 border-0 text-slate-700 font-bold text-xs rounded-xl p-2 focus:outline-none w-full max-w-xs cursor-pointer">`;
+                options.forEach(opt => {
+                    selectionDropdownHtml += `<option value="${opt.id}" ${opt.id === activeOption.id ? 'selected' : ''}>${opt.label}</option>`;
                 });
+                selectionDropdownHtml += `</select>`;
 
-                const mealCard = document.createElement('div');
-                mealCard.className = `p-5 rounded-2xl border transition-all duration-300 ${isConsumed ? 'bg-emerald-50/50 border-emerald-200/80 shadow-inner' : 'bg-white border-slate-200/80 shadow-sm'}`;
-                mealCard.innerHTML = `
-                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
-                        <div class="flex items-center gap-3">
-                            <button onclick="toggleMeal('${meal.id}')" class="w-7 h-7 rounded-full flex items-center justify-center border-2 transition-all shrink-0 ${isConsumed ? 'bg-emerald-600 border-emerald-600 text-white' : 'border-slate-300 hover:border-emerald-500'}">
-                                ${isConsumed ? '<i data-lucide="check" class="w-4 h-4"></i>' : ''}
+                const element = document.createElement('div');
+                element.className = `p-5 rounded-2xl border transition-all duration-300 ${isChecked ? 'bg-emerald-50/50 border-emerald-200 shadow-inner' : 'bg-white border-slate-200/80 shadow-sm'}`;
+                element.innerHTML = `
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-3">
+                        <div class="flex items-start gap-3">
+                            <button onclick="toggleMealState('${trackingKey}')" class="w-7 h-7 rounded-full flex items-center justify-center border-2 transition-all shrink-0 mt-0.5 ${isChecked ? 'bg-emerald-600 border-emerald-600 text-white' : 'border-slate-300 hover:border-emerald-500'}">
+                                ${isChecked ? '<i data-lucide="check" class="w-4 h-4"></i>' : ''}
                             </button>
                             <div>
-                                <div class="flex items-center gap-2">
-                                    <span class="text-xs font-bold text-slate-400 bg-slate-100 px-2 py-0.5 rounded">${meal.time}</span>
-                                    <h3 class="font-bold text-sm sm:text-base text-slate-800 ${isConsumed ? 'line-through text-slate-400' : ''}">${meal.title}</h3>
+                                <div class="flex items-center gap-2 flex-wrap">
+                                    <span class="text-xxs font-bold text-slate-400 bg-slate-100 px-2 py-0.5 rounded">${slot.time}</span>
+                                    <h3 class="font-bold text-sm text-slate-800 ${isChecked ? 'line-through text-slate-400' : ''}">${slot.title}</h3>
                                 </div>
-                                <p class="text-xs text-slate-400 font-medium mt-0.5">${meal.note}</p>
+                                <p class="text-xs text-slate-400 font-medium mt-0.5">${activeOption.note}</p>
                             </div>
                         </div>
-                        <div class="flex flex-row sm:flex-col items-end gap-1 text-right pl-10 sm:pl-0">
-                            <span class="text-sm font-extrabold text-slate-800">${mealCal} kcal</span>
-                            <span class="text-xxs font-bold text-slate-400 uppercase tracking-wider">${mealPro}g P • ${mealCarb}g C • ${mealFat}g F</span>
+                        <div class="text-left sm:text-right pl-10 sm:pl-0 shrink-0">
+                            <span class="text-sm font-extrabold text-slate-800">${activeOption.cal} kcal</span>
+                            <div class="text-xxs font-bold text-slate-400 uppercase tracking-wider">${activeOption.pro}g P • ${activeOption.carb}g C • ${activeOption.fat}g F</div>
                         </div>
                     </div>
-                    
-                    <!-- Expanded Details / Item Inspector -->
-                    <div class="bg-slate-50 p-4 rounded-xl border border-slate-100 mt-2">
-                        <h4 class="text-slate-400 text-xxs font-bold uppercase tracking-wider mb-2">Detailed Ingredient Breakdown</h4>
-                        <div class="space-y-1">
-                            ${itemsListHtml}
-                        </div>
+                    <div class="pt-2 border-t border-slate-100 flex items-center justify-between gap-4 flex-wrap">
+                        <span class="text-xxs font-extrabold text-slate-400 uppercase tracking-wider">Modify Variant Archetype:</span>
+                        ${selectionDropdownHtml}
                     </div>
                 `;
-                container.appendChild(mealCard);
+                container.appendChild(element);
             });
             lucide.createIcons();
         }
 
-        // Toggle meal marked checked status
-        function toggleMeal(mealId) {
-            const key = currentMode + '-' + mealId;
-            consumedMeals[key] = !consumedMeals[key];
-            renderMeals();
-            updateProgressMetrics();
-            saveToLocalStorage();
+        function updateSlotVariant(slotKey, newId) {
+            variantsSelected[slotKey] = newId;
+            renderActiveTimeline();
+            calculateGlobalMetrics();
+            saveEngineState();
         }
 
-        // Aggregate current dynamic metrics
-        function updateProgressMetrics() {
-            const activePlan = plans[currentMode];
-            let activeCal = 0;
-            let activePro = 0;
-            let activeCarb = 0;
-            let activeFat = 0;
+        function toggleMealState(trackingKey) {
+            consumedTracker[trackingKey] = !consumedTracker[trackingKey];
+            renderActiveTimeline();
+            calculateGlobalMetrics();
+            saveEngineState();
+        }
 
-            activePlan.meals.forEach(meal => {
-                const isConsumed = consumedMeals[currentMode + '-' + meal.id] || false;
-                if (isConsumed) {
-                    meal.items.forEach(itemKey => {
-                        const item = ingredients[itemKey];
-                        if (item) {
-                            activeCal += item.cal;
-                            activePro += item.pro;
-                            activeCarb += item.carb;
-                            activeFat += item.fat;
-                        }
-                    });
+        function calculateGlobalMetrics() {
+            const setup = timelines[currentMode];
+            let aggregateCal = 0, aggregatePro = 0, aggregateCarb = 0, aggregateFat = 0;
+
+            setup.slots.forEach(slot => {
+                const options = optionsDatabase[slot.key] || [];
+                const activeId = variantsSelected[slot.key];
+                const activeOption = options.find(o => o.id === activeId) || options[0];
+                
+                if (activeOption) {
+                    const trackingKey = `${currentMode}_${slot.key}_${activeOption.id}`;
+                    if (consumedTracker[trackingKey]) {
+                        aggregateCal += activeOption.cal;
+                        aggregatePro += activeOption.pro;
+                        aggregateCarb += activeOption.carb;
+                        aggregateFat += activeOption.fat;
+                    }
                 }
             });
 
-            // Update DOM Values
-            document.getElementById('consumed-calories').innerText = activeCal;
-            document.getElementById('target-calories').innerText = activePlan.targetCalories;
+            // Update DOM metrics
+            document.getElementById('consumed-calories').innerText = aggregateCal;
+            document.getElementById('target-calories').innerText = setup.targetCalories;
+            document.getElementById('header-target-cal').innerText = setup.targetCalories;
+            document.getElementById('consumed-protein').innerText = aggregatePro;
+            document.getElementById('target-protein').innerText = setup.targetProtein;
+            document.getElementById('consumed-carbs').innerText = aggregateCarb;
+            document.getElementById('target-carbs').innerText = setup.targetCarbs;
+            document.getElementById('consumed-fats').innerText = aggregateFat;
+            document.getElementById('target-fats').innerText = setup.targetFats;
 
-            document.getElementById('consumed-protein').innerText = activePro;
-            document.getElementById('target-protein').innerText = activePlan.targetProtein;
-
-            document.getElementById('consumed-carbs').innerText = activeCarb;
-            document.getElementById('target-carbs').innerText = activePlan.targetCarbs;
-
-            document.getElementById('consumed-fats').innerText = activeFat;
-            document.getElementById('target-fats').innerText = activePlan.targetFats;
-
-            // Compute percentages for visual indicators
-            const calPct = Math.min((activeCal / activePlan.targetCalories) * 100, 100);
-            const proPct = Math.min((activePro / activePlan.targetProtein) * 100, 100);
-            const carbPct = Math.min((activeCarb / activePlan.targetCarbs) * 100, 100);
-            const fatPct = Math.min((activeFat / activePlan.targetFats) * 100, 100);
-
-            // Update Progress bars & Rings
+            // Render rings and indicators
+            const pct = Math.min((aggregateCal / setup.targetCalories) * 100, 100);
             const ring = document.getElementById('calorie-ring');
-            const radius = ring.r.baseVal.value;
-            const circumference = 2 * Math.PI * radius;
-            const strokeDashoffset = circumference - (calPct / 100) * circumference;
-            ring.style.strokeDashoffset = strokeDashoffset;
+            const c = 2 * Math.PI * 70;
+            ring.style.strokeDashoffset = c - (pct / 100) * c;
 
-            document.getElementById('bar-protein').style.width = proPct + "%";
-            document.getElementById('bar-carbs').style.width = carbPct + "%";
-            document.getElementById('bar-fats').style.width = fatPct + "%";
+            document.getElementById('bar-protein').style.width = Math.min((aggregatePro / setup.targetProtein) * 100, 100) + "%";
+            document.getElementById('bar-carbs').style.width = Math.min((aggregateCarb / setup.targetCarbs) * 100, 100) + "%";
+            document.getElementById('bar-fats').style.width = Math.min((aggregateFat / setup.targetFats) * 100, 100) + "%";
         }
 
-        // Sandbox Compare Tool logic
-        function calculateSwaps() {
-            const selectedCarb = document.getElementById('swap-carbs-select').value;
-            const selectedProtein = document.getElementById('swap-protein-select').value;
-
-            const carbItem = ingredients[selectedCarb];
-            const proteinItem = ingredients[selectedProtein];
-
-            const carbResultBox = document.getElementById('carb-swap-result');
-            const proteinResultBox = document.getElementById('protein-swap-result');
-
-            if (carbItem) {
-                carbResultBox.innerHTML = `
-                    <span>🔥 ${carbItem.cal} kcal</span>
-                    <span>💪 ${carbItem.pro}g Protein</span>
-                    <span>🌾 ${carbItem.carb}g Carbs</span>
-                `;
-            }
-            if (proteinItem) {
-                proteinResultBox.innerHTML = `
-                    <span>🔥 ${proteinItem.cal} kcal</span>
-                    <span>💪 ${proteinItem.pro}g Protein</span>
-                    <span>🥑 ${proteinItem.fat}g Fats</span>
-                `;
+        function logWeight() {
+            const input = document.getElementById('weight-input');
+            const val = parseFloat(input.value);
+            if (!isNaN(val) && val > 30) {
+                userWeight = val;
+                document.getElementById('header-weight').innerText = val.toFixed(1);
+                const variance = val - 62.0;
+                const varEl = document.getElementById('weight-variance');
+                varEl.innerText = (variance >= 0 ? "+" : "") + variance.toFixed(2) + " kg";
+                varEl.className = variance >= 0 ? "text-emerald-600 font-bold" : "text-rose-600 font-bold";
+                input.value = "";
+                saveEngineState();
             }
         }
 
-        // Add fluid intake
-        function addWater(amount) {
-            waterIntake = Math.min(waterIntake + amount, 6.0); // max 6L cap
-            document.getElementById('water-intake').innerText = waterIntake.toFixed(1);
-            const waterPct = Math.min((waterIntake / 4.0) * 100, 100);
-            document.getElementById('water-bar').style.width = waterPct + "%";
-            saveToLocalStorage();
+        function saveEngineState() {
+            localStorage.setItem('pkitchen_mode', currentMode);
+            localStorage.setItem('pkitchen_weight', userWeight.toString());
+            localStorage.setItem('pkitchen_consumed', JSON.stringify(consumedTracker));
+            localStorage.setItem('pkitchen_variants', JSON.stringify(variantsSelected));
         }
 
-        // Reset Tracker details
-        function resetConsumption() {
-            consumedMeals = {};
-            waterIntake = 0.0;
-            document.getElementById('water-intake').innerText = "0.0";
-            document.getElementById('water-bar').style.width = "0%";
-            renderMeals();
-            updateProgressMetrics();
-            saveToLocalStorage();
-        }
-
-        // Local storage saving routines
-        function saveToLocalStorage() {
-            localStorage.setItem('leanbulk_current_mode', currentMode);
-            localStorage.setItem('leanbulk_consumed_meals', JSON.stringify(consumedMeals));
-            localStorage.setItem('leanbulk_water_intake', waterIntake.toString());
-        }
-
-        function loadFromLocalStorage() {
-            const savedMode = localStorage.getItem('leanbulk_current_mode');
-            if (savedMode) currentMode = savedMode;
-
-            const savedMeals = localStorage.getItem('leanbulk_consumed_meals');
-            if (savedMeals) consumedMeals = JSON.parse(savedMeals);
-
-            const savedWater = localStorage.getItem('leanbulk_water_intake');
-            if (savedWater) {
-                waterIntake = parseFloat(savedWater);
-                document.getElementById('water-intake').innerText = waterIntake.toFixed(1);
-                const waterPct = Math.min((waterIntake / 4.0) * 100, 100);
-                document.getElementById('water-bar').style.width = waterPct + "%";
+        function loadEngineState() {
+            if (localStorage.getItem('pkitchen_mode')) currentMode = localStorage.getItem('pkitchen_mode');
+            if (localStorage.getItem('pkitchen_weight')) {
+                userWeight = parseFloat(localStorage.getItem('pkitchen_weight'));
+                document.getElementById('header-weight').innerText = userWeight.toFixed(1);
+                const variance = userWeight - 62.0;
+                const varEl = document.getElementById('weight-variance');
+                varEl.innerText = (variance >= 0 ? "+" : "") + variance.toFixed(2) + " kg";
+                varEl.className = variance >= 0 ? "text-emerald-600 font-bold" : "text-rose-600 font-bold";
+            }
+            if (localStorage.getItem('pkitchen_consumed')) consumedTracker = JSON.parse(localStorage.getItem('pkitchen_consumed'));
+            if (localStorage.getItem('pkitchen_variants')) variantsSelected = JSON.parse(localStorage.getItem('pkitchen_variants'));
+            
+            // Adjust day layout button colors if rest state loaded
+            if (currentMode === 'rest') {
+                document.getElementById('btn-rest-day').className = "py-2.5 px-4 rounded-lg font-bold text-sm transition-all shadow-sm bg-white text-emerald-700 flex items-center justify-center gap-2";
+                document.getElementById('btn-training-day').className = "py-2.5 px-4 rounded-lg font-bold text-sm transition-all text-slate-600 hover:text-slate-900 flex items-center justify-center gap-2";
             }
         }
     </script>
