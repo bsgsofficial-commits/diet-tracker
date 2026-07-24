@@ -80,7 +80,7 @@
 
                 <div class="flex flex-col items-center justify-center py-2">
                     <div class="relative w-40 h-40 flex items-center justify-center">
-                        <svg class="w-full h-full transform -rotate-90">
+                        <svg class="w-full h-full transform -rotate-90" viewBox="0 0 160 160">
                             <circle cx="80" cy="80" r="70" stroke-width="10" stroke="#f1f5f9" fill="transparent"/>
                             <circle id="calorie-ring" cx="80" cy="80" r="70" stroke-width="10" stroke="#059669" fill="transparent" stroke-dasharray="440" stroke-dashoffset="440" class="transition-all duration-300"/>
                         </svg>
@@ -96,7 +96,7 @@
                     <div>
                         <div class="flex justify-between text-xs font-bold mb-1">
                             <span class="text-slate-600 flex items-center gap-1.5"><span class="w-2 h-2 bg-indigo-500 rounded-full"></span>Protein</span>
-                            <span class="text-slate-900"><span id="consumed-protein">0</span>g / <span id="target-protein">168</span>g</span>
+                            <span class="text-slate-900"><span id="consumed-protein">0</span>g / <span id="target-protein">170</span>g</span>
                         </div>
                         <div class="w-full bg-slate-100 h-2 rounded-full overflow-hidden">
                             <div id="bar-protein" class="bg-indigo-500 h-full transition-all duration-300" style="width: 0%"></div>
@@ -105,7 +105,7 @@
                     <div>
                         <div class="flex justify-between text-xs font-bold mb-1">
                             <span class="text-slate-600 flex items-center gap-1.5"><span class="w-2 h-2 bg-amber-500 rounded-full"></span>Carbohydrates</span>
-                            <span class="text-slate-900"><span id="consumed-carbs">0</span>g / <span id="target-carbs">357</span>g</span>
+                            <span class="text-slate-900"><span id="consumed-carbs">0</span>g / <span id="target-carbs">355</span>g</span>
                         </div>
                         <div class="w-full bg-slate-100 h-2 rounded-full overflow-hidden">
                             <div id="bar-carbs" class="bg-amber-500 h-full transition-all duration-300" style="width: 0%"></div>
@@ -203,7 +203,7 @@
     </main>
 
     <script>
-        // Labrada-Calibrated Dynamic Nutrition Matrix with Comprehensive Meal Variations
+        // Labrada-Calibrated Dynamic Nutrition Matrix with Comprehensive Meal & Supplement Variations
         const optionsDatabase = {
             pre_workout: [
                 { id: "labrada-pre", label: "75g Labrada Gainer + Banana + Water", cal: 385, pro: 13, carb: 83, fat: 1.8, note: "Fast energy glycogen without heavy digestion." },
@@ -247,7 +247,6 @@
                 { id: "dinner-chicken-sweetpotato", label: "300g Sweet Potato + 150g Chicken Breast + Curd", cal: 730, pro: 45, carb: 75, fat: 12, note: "High carb sweet potato + chicken breast combination." },
                 { id: "dinner-paneer-bhurji", label: "175g Paneer Bhurji + 260g Sweet Potato + Curd", cal: 750, pro: 38, carb: 67, fat: 28, note: "High fat vegetarian dinner for slow nighttime digestion." }
             ],
-            // Rest Day Structures
             rest_breakfast: [
                 { id: "rest-egg-base", label: "Solid Rest Breakfast (3 Whole Eggs + 3 Whites + 1 Banana)", cal: 440, pro: 31, carb: 28, fat: 22, note: "Whole solid replacement block to adapt protein ceiling." },
                 { id: "rest-oats-base", label: "Rest Oatmeal Bowl (60g Oats + 1 Scoop Whey + 1 Banana)", cal: 420, pro: 30, carb: 62, fat: 6, note: "Sustained fiber and whey for active rest recovery." }
@@ -287,7 +286,6 @@
             }
         };
 
-        // Core memory state
         let currentMode = "training";
         let userWeight = 62.0;
         let consumedTracker = {};
@@ -311,25 +309,29 @@
         function showToast(message) {
             const toast = document.getElementById('toast-banner');
             const msg = document.getElementById('toast-message');
-            msg.innerText = message;
-            toast.classList.remove('hidden');
-            setTimeout(() => { toast.classList.add('hidden'); }, 4000);
+            if (toast && msg) {
+                msg.innerText = message;
+                toast.classList.remove('hidden');
+                setTimeout(() => { toast.classList.add('hidden'); }, 4000);
+            }
         }
 
         function dismissToast() {
-            document.getElementById('toast-banner').classList.add('hidden');
+            const toast = document.getElementById('toast-banner');
+            if (toast) toast.classList.add('hidden');
         }
 
-        // Background Reminder Framework (Push Notification Loops)
         function requestNotificationAccess() {
             if ("Notification" in window) {
                 Notification.requestPermission().then(permission => {
                     const btn = document.getElementById('notification-btn');
                     if (permission === "granted") {
-                        btn.innerText = "Reminders Enabled";
-                        btn.className = "bg-emerald-50 text-emerald-700 px-3 py-1.5 rounded-full border border-emerald-200 flex items-center gap-1.5";
+                        if (btn) {
+                            btn.innerText = "Reminders Enabled";
+                            btn.className = "bg-emerald-50 text-emerald-700 px-3 py-1.5 rounded-full border border-emerald-200 flex items-center gap-1.5";
+                        }
                         showToast("Push notifications enabled!");
-                        new Notification("Performance Kitchen", { body: "Push notifications successfully integrated into your Home Screen core." });
+                        new Notification("Performance Kitchen", { body: "Push notifications successfully integrated into your core engine." });
                     }
                 });
             }
@@ -344,31 +346,36 @@
         function startBackgroundCronTimers() {
             setInterval(() => {
                 const now = new Date();
-                const timeStr = now.toTimeString().split(' ')[0].substring(0, 5); // Returns HH:MM
+                const timeStr = now.toTimeString().split(' ')[0].substring(0, 5);
 
                 if (timeStr === "07:00") triggerNativePushNotification("Pre-Workout Fuel Alert", "Consume 75g Labrada Gainer + Banana. Mix strictly with water.");
                 if (timeStr === "13:30") triggerNativePushNotification("Supplement Shuttle Loop", "Take 1 Cap Swisse Fish Oil + 1 Tab TrueBasics Multivitamin with Lunch.");
                 if (timeStr === "23:59") manuallyTriggerEODSave();
-            }, 60000); // Poll every minute
+            }, 60000);
         }
 
         function verifyAutomaticDateRollover() {
-            const todayStr = new Date().toDateString();
-            const storedDate = localStorage.getItem('pkitchen_exec_date');
-            
-            if (storedDate && storedDate !== todayStr) {
-                executeEODLogWrite(storedDate);
-                consumedTracker = {};
-                localStorage.removeItem('pkitchen_consumed');
+            try {
+                const todayStr = new Date().toDateString();
+                const storedDate = localStorage.getItem('pkitchen_exec_date');
+                
+                if (storedDate && storedDate !== todayStr) {
+                    executeEODLogWrite(storedDate);
+                    consumedTracker = {};
+                    localStorage.removeItem('pkitchen_consumed');
+                }
+                localStorage.setItem('pkitchen_exec_date', todayStr);
+                const badge = document.getElementById('date-badge');
+                if (badge) badge.innerText = todayStr;
+            } catch (e) {
+                console.warn("Storage access restricted:", e);
             }
-            localStorage.setItem('pkitchen_exec_date', todayStr);
-            document.getElementById('date-badge').innerText = todayStr;
         }
 
         function manuallyTriggerEODSave() {
             const currentSaveDate = new Date().toDateString();
             executeEODLogWrite(currentSaveDate);
-            showToast("Daily nutritional profile successfully archived into permanent historical logs.");
+            showToast("Daily nutritional profile archived into permanent historical logs.");
         }
 
         function executeEODLogWrite(dateString) {
@@ -406,16 +413,19 @@
             historicalLogs.unshift(currentDayRecord);
             if (historicalLogs.length > 30) historicalLogs.pop();
             
-            localStorage.setItem('pkitchen_history', JSON.stringify(historicalLogs));
+            try {
+                localStorage.setItem('pkitchen_history', JSON.stringify(historicalLogs));
+            } catch(e) {}
             renderHistoryLogTable();
         }
 
         function renderHistoryLogTable() {
             const container = document.getElementById('history-rows-box');
+            if (!container) return;
             container.innerHTML = "";
             
             if (historicalLogs.length === 0) {
-                container.innerHTML = `<tr><td colspan="7" class="py-4 text-center text-slate-400 font-bold">No saved data signatures found in localized engine storage memory.</td></tr>`;
+                container.innerHTML = `<tr><td colspan="7" class="py-4 text-center text-slate-400 font-bold">No saved data signatures found in storage.</td></tr>`;
                 return;
             }
 
@@ -441,11 +451,11 @@
             const reBtn = document.getElementById('btn-rest-day');
             
             if (mode === 'training') {
-                trBtn.className = "py-2.5 px-4 rounded-lg font-bold text-sm transition-all shadow-sm bg-white text-emerald-700 flex items-center justify-center gap-2";
-                reBtn.className = "py-2.5 px-4 rounded-lg font-bold text-sm transition-all text-slate-600 hover:text-slate-900 flex items-center justify-center gap-2";
+                if (trBtn) trBtn.className = "py-2.5 px-4 rounded-lg font-bold text-sm transition-all shadow-sm bg-white text-emerald-700 flex items-center justify-center gap-2";
+                if (reBtn) reBtn.className = "py-2.5 px-4 rounded-lg font-bold text-sm transition-all text-slate-600 hover:text-slate-900 flex items-center justify-center gap-2";
             } else {
-                reBtn.className = "py-2.5 px-4 rounded-lg font-bold text-sm transition-all shadow-sm bg-white text-emerald-700 flex items-center justify-center gap-2";
-                trBtn.className = "py-2.5 px-4 rounded-lg font-bold text-sm transition-all text-slate-600 hover:text-slate-900 flex items-center justify-center gap-2";
+                if (reBtn) reBtn.className = "py-2.5 px-4 rounded-lg font-bold text-sm transition-all shadow-sm bg-white text-emerald-700 flex items-center justify-center gap-2";
+                if (trBtn) trBtn.className = "py-2.5 px-4 rounded-lg font-bold text-sm transition-all text-slate-600 hover:text-slate-900 flex items-center justify-center gap-2";
             }
 
             renderActiveTimeline();
@@ -455,6 +465,7 @@
 
         function renderActiveTimeline() {
             const container = document.getElementById('dynamic-meals-box');
+            if (!container) return;
             container.innerHTML = "";
             const setup = timelines[currentMode];
 
@@ -551,7 +562,9 @@
 
             const pct = Math.min((aggregateCal / setup.targetCalories) * 100, 100);
             const ring = document.getElementById('calorie-ring');
-            ring.style.strokeDashoffset = 440 - (pct / 100) * 440;
+            if (ring) {
+                ring.style.strokeDashoffset = 440 - (pct / 100) * 440;
+            }
 
             document.getElementById('bar-protein').style.width = Math.min((aggregatePro / setup.targetProtein) * 100, 100) + "%";
             document.getElementById('bar-carbs').style.width = Math.min((aggregateCarb / setup.targetCarbs) * 100, 100) + "%";
@@ -560,14 +573,17 @@
 
         function logWeight() {
             const input = document.getElementById('weight-input');
+            if (!input) return;
             const val = parseFloat(input.value);
             if (!isNaN(val) && val > 30) {
                 userWeight = val;
                 document.getElementById('header-weight').innerText = val.toFixed(1);
                 const variance = val - 62.0;
                 const varEl = document.getElementById('weight-variance');
-                varEl.innerText = (variance >= 0 ? "+" : "") + variance.toFixed(2) + " kg";
-                varEl.className = variance >= 0 ? "text-emerald-600 font-bold" : "text-rose-600 font-bold";
+                if (varEl) {
+                    varEl.innerText = (variance >= 0 ? "+" : "") + variance.toFixed(2) + " kg";
+                    varEl.className = variance >= 0 ? "text-emerald-600 font-bold" : "text-rose-600 font-bold";
+                }
                 input.value = "";
                 showToast("Weight entry logged successfully!");
                 saveEngineState();
@@ -575,30 +591,38 @@
         }
 
         function saveEngineState() {
-            localStorage.setItem('pkitchen_mode', currentMode);
-            localStorage.setItem('pkitchen_weight', userWeight.toString());
-            localStorage.setItem('pkitchen_consumed', JSON.stringify(consumedTracker));
-            localStorage.setItem('pkitchen_variants', JSON.stringify(variantsSelected));
+            try {
+                localStorage.setItem('pkitchen_mode', currentMode);
+                localStorage.setItem('pkitchen_weight', userWeight.toString());
+                localStorage.setItem('pkitchen_consumed', JSON.stringify(consumedTracker));
+                localStorage.setItem('pkitchen_variants', JSON.stringify(variantsSelected));
+            } catch(e) {}
         }
 
         function loadEngineState() {
-            if (localStorage.getItem('pkitchen_mode')) currentMode = localStorage.getItem('pkitchen_mode');
-            if (localStorage.getItem('pkitchen_weight')) {
-                userWeight = parseFloat(localStorage.getItem('pkitchen_weight'));
-                document.getElementById('header-weight').innerText = userWeight.toFixed(1);
-                const variance = userWeight - 62.0;
-                const varEl = document.getElementById('weight-variance');
-                varEl.innerText = (variance >= 0 ? "+" : "") + variance.toFixed(2) + " kg";
-                varEl.className = variance >= 0 ? "text-emerald-600 font-bold" : "text-rose-600 font-bold";
-            }
-            if (localStorage.getItem('pkitchen_consumed')) consumedTracker = JSON.parse(localStorage.getItem('pkitchen_consumed'));
-            if (localStorage.getItem('pkitchen_variants')) variantsSelected = JSON.parse(localStorage.getItem('pkitchen_variants'));
-            if (localStorage.getItem('pkitchen_history')) historicalLogs = JSON.parse(localStorage.getItem('pkitchen_history'));
-            
-            if (currentMode === 'rest') {
-                document.getElementById('btn-rest-day').className = "py-2.5 px-4 rounded-lg font-bold text-sm transition-all shadow-sm bg-white text-emerald-700 flex items-center justify-center gap-2";
-                document.getElementById('btn-training-day').className = "py-2.5 px-4 rounded-lg font-bold text-sm transition-all text-slate-600 hover:text-slate-900 flex items-center justify-center gap-2";
-            }
+            try {
+                if (localStorage.getItem('pkitchen_mode')) currentMode = localStorage.getItem('pkitchen_mode');
+                if (localStorage.getItem('pkitchen_weight')) {
+                    userWeight = parseFloat(localStorage.getItem('pkitchen_weight'));
+                    document.getElementById('header-weight').innerText = userWeight.toFixed(1);
+                    const variance = userWeight - 62.0;
+                    const varEl = document.getElementById('weight-variance');
+                    if (varEl) {
+                        varEl.innerText = (variance >= 0 ? "+" : "") + variance.toFixed(2) + " kg";
+                        varEl.className = variance >= 0 ? "text-emerald-600 font-bold" : "text-rose-600 font-bold";
+                    }
+                }
+                if (localStorage.getItem('pkitchen_consumed')) consumedTracker = JSON.parse(localStorage.getItem('pkitchen_consumed'));
+                if (localStorage.getItem('pkitchen_variants')) variantsSelected = JSON.parse(localStorage.getItem('pkitchen_variants'));
+                if (localStorage.getItem('pkitchen_history')) historicalLogs = JSON.parse(localStorage.getItem('pkitchen_history'));
+                
+                if (currentMode === 'rest') {
+                    const btnRest = document.getElementById('btn-rest-day');
+                    const btnTrain = document.getElementById('btn-training-day');
+                    if (btnRest) btnRest.className = "py-2.5 px-4 rounded-lg font-bold text-sm transition-all shadow-sm bg-white text-emerald-700 flex items-center justify-center gap-2";
+                    if (btnTrain) btnTrain.className = "py-2.5 px-4 rounded-lg font-bold text-sm transition-all text-slate-600 hover:text-slate-900 flex items-center justify-center gap-2";
+                }
+            } catch(e) {}
         }
     </script>
 </body>
