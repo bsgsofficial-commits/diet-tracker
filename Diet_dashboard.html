@@ -80,7 +80,7 @@
 
                 <div class="flex flex-col items-center justify-center py-2">
                     <div class="relative w-40 h-40 flex items-center justify-center">
-                        <svg class="w-full h-full transform -rotate-90">
+                        <svg class="w-full h-full transform -rotate-90" viewBox="0 0 160 160">
                             <circle cx="80" cy="80" r="70" stroke-width="10" stroke="#f1f5f9" fill="transparent"/>
                             <circle id="calorie-ring" cx="80" cy="80" r="70" stroke-width="10" stroke="#059669" fill="transparent" stroke-dasharray="440" stroke-dashoffset="440" class="transition-all duration-300"/>
                         </svg>
@@ -96,7 +96,7 @@
                     <div>
                         <div class="flex justify-between text-xs font-bold mb-1">
                             <span class="text-slate-600 flex items-center gap-1.5"><span class="w-2 h-2 bg-indigo-500 rounded-full"></span>Protein</span>
-                            <span class="text-slate-900"><span id="consumed-protein">0</span>g / <span id="target-protein">168</span>g</span>
+                            <span class="text-slate-900"><span id="consumed-protein">0</span>g / <span id="target-protein">170</span>g</span>
                         </div>
                         <div class="w-full bg-slate-100 h-2 rounded-full overflow-hidden">
                             <div id="bar-protein" class="bg-indigo-500 h-full transition-all duration-300" style="width: 0%"></div>
@@ -105,7 +105,7 @@
                     <div>
                         <div class="flex justify-between text-xs font-bold mb-1">
                             <span class="text-slate-600 flex items-center gap-1.5"><span class="w-2 h-2 bg-amber-500 rounded-full"></span>Carbohydrates</span>
-                            <span class="text-slate-900"><span id="consumed-carbs">0</span>g / <span id="target-carbs">357</span>g</span>
+                            <span class="text-slate-900"><span id="consumed-carbs">0</span>g / <span id="target-carbs">355</span>g</span>
                         </div>
                         <div class="w-full bg-slate-100 h-2 rounded-full overflow-hidden">
                             <div id="bar-carbs" class="bg-amber-500 h-full transition-all duration-300" style="width: 0%"></div>
@@ -147,6 +147,12 @@
         <!-- Right Content Block: High Customization Timeline (8 Columns) -->
         <section class="lg:col-span-8 flex flex-col gap-6">
             
+            <!-- Notification Banner / Toast Message Container -->
+            <div id="toast-banner" class="hidden bg-emerald-600 text-white p-3.5 rounded-2xl font-bold text-xs flex justify-between items-center transition-all">
+                <span id="toast-message">Action processed successfully!</span>
+                <button onclick="dismissToast()" class="text-emerald-200 hover:text-white"><i data-lucide="x" class="w-4 h-4"></i></button>
+            </div>
+
             <!-- Automated Engine Status Blueprint Card -->
             <div class="bg-gradient-to-br from-slate-900 to-slate-800 p-5 rounded-3xl text-white shadow-lg relative overflow-hidden">
                 <div class="relative z-10 flex justify-between items-start gap-4">
@@ -197,34 +203,56 @@
     </main>
 
     <script>
-        // Labrada-Calibrated Dynamic Nutrition Matrix
         const optionsDatabase = {
             pre_workout: [
-                { id: "labrada-pre", label: "75g Labrada Gainer + Banana + Water", cal: 385, pro: 13, carb: 83, fat: 1.8, note: "Fast energy glycogen without heavy digestion[cite: 1, 2]." }
+                { id: "labrada-pre", label: "75g Labrada Gainer + Banana + Water", cal: 385, pro: 13, carb: 83, fat: 1.8, note: "Fast energy glycogen without heavy digestion." },
+                { id: "oats-whey-pre", label: "40g Blended Oats + 0.5 Scoop Whey + Banana", cal: 320, pro: 18, carb: 52, fat: 4, note: "Sustained complex energy, clean gastric clearance." },
+                { id: "ricecakes-pre", label: "3 Rice Cakes + 1 tbsp Honey + 0.5 Scoop Whey", cal: 280, pro: 15, carb: 50, fat: 1, note: "Ultra-fast glycemic surge, light on the stomach." }
             ],
             post_workout: [
-                { id: "mb-whey-creatine", label: "1 Scoop MB Whey + 5g Standalone Creatine", cal: 120, pro: 25, carb: 3, fat: 1.5, note: "Immediate fast absorption in water to accelerate MPS[cite: 1, 2]." }
+                { id: "mb-whey", label: "1 Scoop MB Whey Protein in Water", cal: 120, pro: 25, carb: 3, fat: 1.5, note: "Immediate fast absorption in water to accelerate MPS." },
+                { id: "mb-whey-1.5", label: "1.5 Scoops MB Whey Protein in Water", cal: 180, pro: 37.5, carb: 4.5, fat: 2.2, note: "Higher amino acid saturation after heavy leg/back sessions." }
+            ],
+            creatine_slot: [
+                { id: "creatine-5g", label: "5g Standalone Creatine Monohydrate", cal: 0, pro: 0, carb: 0, fat: 0, note: "Saturates phosphocreatine stores. Take with post-workout whey." }
             ],
             office_arrival: [
-                { id: "labrada-desk", label: "75g Labrada Gainer + 250ml Milk + 1tbsp PB", cal: 537, pro: 24, carb: 68, fat: 21.5, note: "Dense mid-morning workplace fuel at your office desk[cite: 1, 2]." }
+                { id: "labrada-desk", label: "75g Labrada Gainer + 250ml Milk + 1tbsp PB", cal: 537, pro: 24, carb: 68, fat: 21.5, note: "Dense mid-morning workplace fuel at your office desk." },
+                { id: "egg-toast-desk", label: "2 Whole Eggs + 3 Whites + 2 Toast + 1tbsp PB", cal: 450, pro: 28, carb: 32, fat: 20, note: "Whole solid food alternative for workplace arrival." },
+                { id: "diy-oats-desk", label: "DIY Oat Shake (60g Oats + Whey + Milk + PB)", cal: 520, pro: 33, carb: 68, fat: 14, note: "Clean complex carbs, zero artificial maltodextrin." }
             ],
             lunch: [
-                { id: "lunch-chicken", label: "150g Chicken Breast + 2 Cups Rice + Dal + Oil", cal: 920, pro: 51, carb: 110, fat: 19, note: "Take with Swisse Fish Oil & TrueBasics Multivitamin[cite: 1, 2]." },
-                { id: "lunch-bloatfree", label: "Double Meat Route (190g Chicken + Rice + Cooking Oil)", cal: 920, pro: 51, carb: 110, fat: 19, note: "Removes leguminous dal entirely to avoid office bloating[cite: 2]." },
-                { id: "lunch-chana", label: "Chickpea Swap (130g Boiled Chana + Rice + Dal + Oil)", cal: 925, pro: 42, carb: 112, fat: 19.5, note: "High magnesium alternate vector for systemic rest[cite: 2]." }
+                { id: "lunch-chicken", label: "150g Chicken Breast + 2 Cups Rice + Dal + Oil", cal: 920, pro: 51, carb: 110, fat: 19, note: "Heavy energy lunch base." },
+                { id: "lunch-bloatfree", label: "Double Meat Route (190g Chicken + Rice + Cooking Oil)", cal: 920, pro: 51, carb: 110, fat: 19, note: "Removes leguminous dal entirely to avoid office bloating." },
+                { id: "lunch-chana", label: "Chickpea Swap (130g Boiled Chana + Rice + Dal + Oil)", cal: 925, pro: 42, carb: 112, fat: 19.5, note: "High magnesium alternate vector for systemic rest." },
+                { id: "lunch-rajma", label: "Kidney Beans Swap (130g Boiled Rajma + Rice + Oil)", cal: 915, pro: 40, carb: 110, fat: 19, note: "Rich in magnesium and fiber for steady insulin release." },
+                { id: "lunch-paneer", label: "Paneer Swap (175g Raw Paneer + 2 Cups Rice + Veggies)", cal: 910, pro: 38, carb: 105, fat: 28, note: "Rich vegetarian whole-fat protein alternative." }
+            ],
+            fish_oil_slot: [
+                { id: "swisse-fish-oil", label: "1 Capsule Swisse 1000mg Fish Oil", cal: 9, pro: 0, carb: 0, fat: 1, note: "Take immediately post-lunch. Lipid shuttle prevents reflux." }
+            ],
+            multivitamin_slot: [
+                { id: "truebasics-multi", label: "1 Tablet TrueBasics Advanced Multivitamin", cal: 0, pro: 0, carb: 0, fat: 0, note: "Take immediately post-lunch with Fish Oil for fat-soluble micellar absorption." }
             ],
             office_snack: [
-                { id: "snack-eggs", label: "2 Whole Boiled Eggs + 250g Veggies + 1tbsp Olive Oil", cal: 420, pro: 15, carb: 15, fat: 28, note: "Sustained lipids to lock down satiety endpoints[cite: 1, 2]." }
+                { id: "snack-eggs", label: "2 Whole Boiled Eggs + 250g Veggies + 1tbsp Olive Oil", cal: 420, pro: 15, carb: 15, fat: 28, note: "Sustained lipids to lock down satiety endpoints." },
+                { id: "snack-paneer", label: "120g Grilled Paneer + 250g Steamed Veggies", cal: 430, pro: 24, carb: 16, fat: 30, note: "High protein vegetarian afternoon snack." },
+                { id: "snack-kalachana", label: "120g Boiled Kala Chana Chaat + 1tbsp Olive Oil", cal: 380, pro: 14, carb: 35, fat: 16, note: "Low-GI high fiber complex carb snack for steady desk focus." },
+                { id: "snack-yogurt", label: "200g Greek Yogurt + 15 Almonds", cal: 310, pro: 20, carb: 12, fat: 18, note: "Probiotic gut-cleansing afternoon snack." }
             ],
             dinner: [
-                { id: "dinner-sweetpotato", label: "260g Sweet Potato Swap + 150g Fish + Curd", cal: 710, pro: 44, carb: 65, fat: 13, note: "Replaces standard roti framework to minimize nighttime bloat[cite: 1, 2]." }
+                { id: "dinner-sweetpotato", label: "260g Sweet Potato Swap + 150g Fish + Curd", cal: 710, pro: 44, carb: 65, fat: 13, note: "Replaces standard roti framework to minimize nighttime bloat." },
+                { id: "dinner-roti-chicken", label: "3 Ghee Rotis + 150g Chicken Breast + Curd", cal: 710, pro: 44, carb: 65, fat: 20, note: "Traditional chapati foundation for overnight recovery." },
+                { id: "dinner-chicken-sweetpotato", label: "300g Sweet Potato + 150g Chicken Breast + Curd", cal: 730, pro: 45, carb: 75, fat: 12, note: "High carb sweet potato + chicken breast combination." },
+                { id: "dinner-paneer-bhurji", label: "175g Paneer Bhurji + 260g Sweet Potato + Curd", cal: 750, pro: 38, carb: 67, fat: 28, note: "High fat vegetarian dinner for slow nighttime digestion." }
             ],
-            // Rest Day Structures
             rest_breakfast: [
-                { id: "rest-egg-base", label: "Solid Rest Breakfast (3 Whole Eggs + 3 Whites + 1 Banana)", cal: 440, pro: 31, carb: 28, fat: 22, note: "Whole solid replacement block to adapt protein ceiling[cite: 2]." }
+                { id: "rest-egg-base", label: "Solid Rest Breakfast (3 Whole Eggs + 3 Whites + 1 Banana)", cal: 440, pro: 31, carb: 28, fat: 22, note: "Whole solid replacement block to adapt protein ceiling." },
+                { id: "rest-oats-base", label: "Rest Oatmeal Bowl (60g Oats + 1 Scoop Whey + 1 Banana)", cal: 420, pro: 30, carb: 62, fat: 6, note: "Sustained fiber and whey for active rest recovery." }
             ],
             rest_snack: [
-                { id: "rest-s1", label: "Sustained Fiber Snack (250g Veggies + 1tbsp Olive Oil)", cal: 200, pro: 3, carb: 14, fat: 14, note: "Maintains micronutrient intake without extra calories[cite: 1, 2]." }
+                { id: "rest-s1", label: "Sustained Fiber Snack (250g Veggies + 1tbsp Olive Oil)", cal: 200, pro: 3, carb: 14, fat: 14, note: "Maintains micronutrient intake without extra calories." },
+                { id: "rest-chaas-nuts", label: "1 Glass Buttermilk (Chaas) + 15 Almonds", cal: 180, pro: 6, carb: 8, fat: 14, note: "Refreshing probiotic snack for rest days." }
             ]
         };
 
@@ -234,8 +262,11 @@
                 slots: [
                     { key: "pre_workout", time: "7:00 AM", title: "Pre-Workout Fuel Slot" },
                     { key: "post_workout", time: "9:45 AM", title: "Post-Workout Window" },
+                    { key: "creatine_slot", time: "9:45 AM", title: "Creatine Monohydrate (5g)" },
                     { key: "office_arrival", time: "11:00 AM", title: "Desk Fuel Window" },
                     { key: "lunch", time: "1:30 PM", title: "Lunch Matrix (Heavy)" },
+                    { key: "fish_oil_slot", time: "1:30 PM", title: "Swisse Fish Oil (1 Cap)" },
+                    { key: "multivitamin_slot", time: "1:30 PM", title: "TrueBasics Multivitamin (1 Tab)" },
                     { key: "office_snack", time: "5:30 PM", title: "Workplace Snack Block" },
                     { key: "dinner", time: "8:30 PM", title: "Restorative Dinner Slot" }
                 ]
@@ -244,94 +275,262 @@
                 targetCalories: 2425, targetProtein: 142, targetCarbs: 220, targetFats: 65,
                 slots: [
                     { key: "rest_breakfast", time: "8:30 AM", title: "Rest Breakfast Slot" },
+                    { key: "creatine_slot", time: "8:30 AM", title: "Creatine Monohydrate (5g)" },
                     { key: "lunch", time: "1:30 PM", title: "Lunch Target Matrix" },
+                    { key: "fish_oil_slot", time: "1:30 PM", title: "Swisse Fish Oil (1 Cap)" },
+                    { key: "multivitamin_slot", time: "1:30 PM", title: "TrueBasics Multivitamin (1 Tab)" },
                     { key: "rest_snack", time: "5:30 PM", title: "Mid-Evening Recovery Block" },
                     { key: "dinner", time: "8:30 PM", title: "Night Restoration Slot" }
                 ]
             }
         };
 
-        // Core memory state
         let currentMode = "training";
         let userWeight = 62.0;
         let consumedTracker = {};
         let variantsSelected = {
-            pre_workout: "labrada-pre", post_workout: "mb-whey-creatine", office_arrival: "labrada-desk",
-            lunch: "lunch-chicken", office_snack: "snack-eggs", dinner: "dinner-sweetpotato",
+            pre_workout: "labrada-pre", post_workout: "mb-whey", creatine_slot: "creatine-5g", office_arrival: "labrada-desk",
+            lunch: "lunch-chicken", fish_oil_slot: "swisse-fish-oil", multivitamin_slot: "truebasics-multi", office_snack: "snack-eggs", dinner: "dinner-sweetpotato",
             rest_breakfast: "rest-egg-base", rest_snack: "rest-s1"
         };
         let historicalLogs = [];
 
-        window.addEventListener('DOMContentLoaded', () => {
-            loadEngineState();
-            verifyAutomaticDateRollover();
+        function switchMode(mode) {
+            currentMode = mode;
+            const btnTrain = document.getElementById('btn-training-day');
+            const btnRest = document.getElementById('btn-rest-day');
+            
+            if (mode === 'training') {
+                if (btnTrain) btnTrain.className = "py-2.5 px-4 rounded-lg font-bold text-sm transition-all shadow-sm bg-white text-emerald-700 flex items-center justify-center gap-2";
+                if (btnRest) btnRest.className = "py-2.5 px-4 rounded-lg font-bold text-sm transition-all text-slate-600 hover:text-slate-900 flex items-center justify-center gap-2";
+            } else {
+                if (btnRest) btnRest.className = "py-2.5 px-4 rounded-lg font-bold text-sm transition-all shadow-sm bg-white text-emerald-700 flex items-center justify-center gap-2";
+                if (btnTrain) btnTrain.className = "py-2.5 px-4 rounded-lg font-bold text-sm transition-all text-slate-600 hover:text-slate-900 flex items-center justify-center gap-2";
+            }
+
             renderActiveTimeline();
             calculateGlobalMetrics();
-            renderHistoryLogTable();
-            startBackgroundCronTimers();
-            lucide.createIcons();
-        });
+            saveEngineState();
+        }
 
-        // Background Reminder Framework (Push Notification Loops)
         function requestNotificationAccess() {
             if ("Notification" in window) {
                 Notification.requestPermission().then(permission => {
                     const btn = document.getElementById('notification-btn');
                     if (permission === "granted") {
-                        btn.innerText = "Reminders Enabled";
-                        btn.className = "bg-emerald-50 text-emerald-700 px-3 py-1.5 rounded-full border border-emerald-200 flex items-center gap-1.5";
-                        new Notification("Performance Kitchen", { body: "Push notifications successfully integrated into your Home Screen core." });
+                        if (btn) {
+                            btn.innerText = "Reminders Enabled";
+                            btn.className = "bg-emerald-50 text-emerald-700 px-3 py-1.5 rounded-full border border-emerald-200 flex items-center gap-1.5";
+                        }
+                        showToast("Push notifications enabled successfully!");
+                        new Notification("Performance Kitchen OS", { body: "Push notifications integrated successfully!" });
                     }
                 });
+            } else {
+                showToast("Notifications are not supported in this browser.");
             }
         }
 
-        function triggerNativePushNotification(title, message) {
-            if ("Notification" in window && Notification.permission === "granted") {
-                new Notification(title, { body: message, icon: "https://img.icons8.com/color/192/dumbbell.png" });
-            }
+        function dismissToast() {
+            const banner = document.getElementById('toast-banner');
+            if (banner) banner.classList.add('hidden');
         }
 
-        function startBackgroundCronTimers() {
-            setInterval(() => {
-                const now = new Date();
-                const timeStr = now.toTimeString().split(' ')[0].substring(0, 5); // Returns HH:MM
-
-                // Hardcoded timing loops
-                if (timeStr === "07:00") triggerNativePushNotification("Pre-Workout Fuel Alert", "Consume 75g Labrada Gainer + Banana. Mix strictly with water[cite: 2].");
-                if (timeStr === "13:30") triggerNativePushNotification("Supplement Shuttle Loop", "Take 1 Cap Swisse Fish Oil + 1 Tab TrueBasics Multivitamin with Lunch[cite: 2].");
-                if (timeStr === "23:59") manuallyTriggerEODSave(); // Automate EOD logging sequence at day end
-            }, 60000); // Poll every minute
-        }
-
-        // Auto Roll-Over Verification logic
-        function verifyAutomaticDateRollover() {
-            const todayStr = new Date().toDateString();
-            const storedDate = localStorage.getItem('pkitchen_exec_date');
-            
-            if (storedDate && storedDate !== todayStr) {
-                // Rollover event caught, execute safe EOD archival write operation
-                executeEODLogWrite(storedDate);
-                
-                // Clear active temporary variables for the new day
-                consumedTracker = {};
-                localStorage.removeItem('pkitchen_consumed');
+        function showToast(msg) {
+            const banner = document.getElementById('toast-banner');
+            const msgEl = document.getElementById('toast-message');
+            if (banner && msgEl) {
+                msgEl.innerText = msg;
+                banner.classList.remove('hidden');
+                setTimeout(() => dismissToast(), 4000);
             }
-            localStorage.setItem('pkitchen_exec_date', todayStr);
-            document.getElementById('date-badge').innerText = todayStr;
         }
 
         function manuallyTriggerEODSave() {
             const currentSaveDate = new Date().toDateString();
             executeEODLogWrite(currentSaveDate);
-            alert("Daily nutritional profile successfully archived into permanent historical logs.");
+            showToast("Daily profile archived into historical logs.");
+        }
+
+        function renderActiveTimeline() {
+            const container = document.getElementById('dynamic-meals-box');
+            if (!container) return;
+            container.innerHTML = "";
+            const setup = timelines[currentMode] || timelines.training;
+
+            setup.slots.forEach(slot => {
+                const options = optionsDatabase[slot.key] || [];
+                const activeId = variantsSelected[slot.key];
+                const activeOption = options.find(o => o.id === activeId) || options[0];
+                
+                if (!activeOption) return;
+                
+                const trackingKey = `${currentMode}_${slot.key}`;
+                const isChecked = consumedTracker[trackingKey] || false;
+
+                let selectionDropdownHtml = "";
+                if (options.length > 1) {
+                    selectionDropdownHtml = `<select onchange="updateSlotVariant('${slot.key}', this.value)" onclick="event.stopPropagation()" class="bg-slate-100 border border-slate-200 text-slate-800 font-bold text-xs rounded-xl p-2.5 focus:outline-none w-full max-w-xs cursor-pointer">`;
+                    options.forEach(opt => {
+                        selectionDropdownHtml += `<option value="${opt.id}" ${opt.id === activeOption.id ? 'selected' : ''}>${opt.label}</option>`;
+                    });
+                    selectionDropdownHtml += `</select>`;
+                } else {
+                    selectionDropdownHtml = `<span class="text-xs font-semibold text-slate-500 bg-slate-100 px-3 py-1.5 rounded-lg">${activeOption.label}</span>`;
+                }
+
+                const element = document.createElement('div');
+                element.onclick = (e) => handleCardClick(e, slot.key);
+                element.className = `p-4 sm:p-5 rounded-2xl border transition-all duration-200 cursor-pointer select-none active:scale-[0.99] ${isChecked ? 'bg-emerald-50/70 border-emerald-300 shadow-sm' : 'bg-white border-slate-200/80 shadow-sm hover:border-slate-300'}`;
+                element.innerHTML = `
+                    <div class="flex items-start justify-between gap-3 mb-3">
+                        <div class="flex items-start gap-3">
+                            <div class="w-7 h-7 rounded-full flex items-center justify-center border-2 transition-all shrink-0 mt-0.5 ${isChecked ? 'bg-emerald-600 border-emerald-600 text-white' : 'border-slate-300 bg-slate-50'}">
+                                ${isChecked ? '<i data-lucide="check" class="w-4 h-4"></i>' : ''}
+                            </div>
+                            <div>
+                                <div class="flex items-center gap-2 flex-wrap">
+                                    <span class="text-xxs font-extrabold text-slate-500 bg-slate-100 px-2 py-0.5 rounded">${slot.time}</span>
+                                    <h3 class="font-bold text-sm text-slate-900 ${isChecked ? 'line-through text-slate-400' : ''}">${slot.title}</h3>
+                                </div>
+                                <p class="text-xs text-slate-500 font-medium mt-1 leading-snug">${activeOption.note}</p>
+                            </div>
+                        </div>
+                        <div class="text-right shrink-0">
+                            <span class="text-sm font-extrabold ${isChecked ? 'text-emerald-700' : 'text-slate-900'}">${activeOption.cal} kcal</span>
+                            <div class="text-xxs font-bold text-slate-400 uppercase tracking-wider mt-0.5">${activeOption.pro}g P • ${activeOption.carb}g C • ${activeOption.fat}g F</div>
+                        </div>
+                    </div>
+                    <div class="pt-2.5 border-t border-slate-100/80 flex items-center justify-between gap-3 flex-wrap" onclick="event.stopPropagation()">
+                        <span class="text-xxs font-extrabold text-slate-400 uppercase tracking-wider">Active Choice:</span>
+                        ${selectionDropdownHtml}
+                    </div>
+                `;
+                container.appendChild(element);
+            });
+            if (window.lucide) lucide.createIcons();
+        }
+
+        function handleCardClick(event, slotKey) {
+            if (event.target.tagName === 'SELECT' || event.target.tagName === 'OPTION') return;
+            toggleMealState(slotKey);
+        }
+
+        function toggleMealState(slotKey) {
+            const trackingKey = `${currentMode}_${slotKey}`;
+            consumedTracker[trackingKey] = !consumedTracker[trackingKey];
+            renderActiveTimeline();
+            calculateGlobalMetrics();
+            saveEngineState();
+        }
+
+        function updateSlotVariant(slotKey, newId) {
+            variantsSelected[slotKey] = newId;
+            renderActiveTimeline();
+            calculateGlobalMetrics();
+            saveEngineState();
+        }
+
+        function calculateGlobalMetrics() {
+            const setup = timelines[currentMode] || timelines.training;
+            let aggregateCal = 0, aggregatePro = 0, aggregateCarb = 0, aggregateFat = 0;
+
+            setup.slots.forEach(slot => {
+                const options = optionsDatabase[slot.key] || [];
+                const activeId = variantsSelected[slot.key];
+                const activeOption = options.find(o => o.id === activeId) || options[0];
+                
+                if (activeOption) {
+                    const trackingKey = `${currentMode}_${slot.key}`;
+                    const legacyKey = `${currentMode}_${slot.key}_${activeOption.id}`;
+                    if (consumedTracker[trackingKey] || consumedTracker[legacyKey]) {
+                        aggregateCal += Number(activeOption.cal || 0);
+                        aggregatePro += Number(activeOption.pro || 0);
+                        aggregateCarb += Number(activeOption.carb || 0);
+                        aggregateFat += Number(activeOption.fat || 0);
+                    }
+                }
+            });
+
+            document.getElementById('consumed-calories').innerText = aggregateCal;
+            document.getElementById('target-calories').innerText = setup.targetCalories;
+            document.getElementById('header-target-cal').innerText = setup.targetCalories;
+            document.getElementById('consumed-protein').innerText = Math.round(aggregatePro);
+            document.getElementById('target-protein').innerText = setup.targetProtein;
+            document.getElementById('consumed-carbs').innerText = Math.round(aggregateCarb);
+            document.getElementById('target-carbs').innerText = setup.targetCarbs;
+            document.getElementById('consumed-fats').innerText = Math.round(aggregateFat);
+            document.getElementById('target-fats').innerText = setup.targetFats;
+
+            const pct = Math.min((aggregateCal / setup.targetCalories) * 100, 100);
+            const ring = document.getElementById('calorie-ring');
+            if (ring) {
+                ring.style.strokeDashoffset = 440 - (pct / 100) * 440;
+            }
+
+            document.getElementById('bar-protein').style.width = Math.min((aggregatePro / setup.targetProtein) * 100, 100) + "%";
+            document.getElementById('bar-carbs').style.width = Math.min((aggregateCarb / setup.targetCarbs) * 100, 100) + "%";
+            document.getElementById('bar-fats').style.width = Math.min((aggregateFat / setup.targetFats) * 100, 100) + "%";
+        }
+
+        function logWeight() {
+            const input = document.getElementById('weight-input');
+            if (!input) return;
+            const val = parseFloat(input.value);
+            if (!isNaN(val) && val > 30) {
+                userWeight = val;
+                document.getElementById('header-weight').innerText = val.toFixed(1);
+                const variance = val - 62.0;
+                const varEl = document.getElementById('weight-variance');
+                if (varEl) {
+                    varEl.innerText = (variance >= 0 ? "+" : "") + variance.toFixed(2) + " kg";
+                    varEl.className = variance >= 0 ? "text-emerald-600 font-bold" : "text-rose-600 font-bold";
+                }
+                input.value = "";
+                showToast("Weight entry logged successfully!");
+                saveEngineState();
+            }
+        }
+
+        function saveEngineState() {
+            try {
+                localStorage.setItem('pkitchen_mode', currentMode);
+                localStorage.setItem('pkitchen_weight', userWeight.toString());
+                localStorage.setItem('pkitchen_consumed', JSON.stringify(consumedTracker));
+                localStorage.setItem('pkitchen_variants', JSON.stringify(variantsSelected));
+            } catch(e) {}
+        }
+
+        function loadEngineState() {
+            try {
+                if (localStorage.getItem('pkitchen_mode')) currentMode = localStorage.getItem('pkitchen_mode');
+                if (localStorage.getItem('pkitchen_weight')) {
+                    userWeight = parseFloat(localStorage.getItem('pkitchen_weight'));
+                    document.getElementById('header-weight').innerText = userWeight.toFixed(1);
+                    const variance = userWeight - 62.0;
+                    const varEl = document.getElementById('weight-variance');
+                    if (varEl) {
+                        varEl.innerText = (variance >= 0 ? "+" : "") + variance.toFixed(2) + " kg";
+                        varEl.className = variance >= 0 ? "text-emerald-600 font-bold" : "text-rose-600 font-bold";
+                    }
+                }
+                if (localStorage.getItem('pkitchen_consumed')) consumedTracker = JSON.parse(localStorage.getItem('pkitchen_consumed'));
+                if (localStorage.getItem('pkitchen_variants')) variantsSelected = JSON.parse(localStorage.getItem('pkitchen_variants'));
+                if (localStorage.getItem('pkitchen_history')) historicalLogs = JSON.parse(localStorage.getItem('pkitchen_history'));
+                
+                if (currentMode === 'rest') {
+                    const btnRest = document.getElementById('btn-rest-day');
+                    const btnTrain = document.getElementById('btn-training-day');
+                    if (btnRest) btnRest.className = "py-2.5 px-4 rounded-lg font-bold text-sm transition-all shadow-sm bg-white text-emerald-700 flex items-center justify-center gap-2";
+                    if (btnTrain) btnTrain.className = "py-2.5 px-4 rounded-lg font-bold text-sm transition-all text-slate-600 hover:text-slate-900 flex items-center justify-center gap-2";
+                }
+            } catch(e) {}
         }
 
         function executeEODLogWrite(dateString) {
-            // Check if log already exists for this date to prevent duplicates
             if (historicalLogs.some(log => log.date === dateString)) return;
 
-            const setup = timelines[currentMode];
+            const setup = timelines[currentMode] || timelines.training;
             let cCal = 0, cPro = 0, cCarb = 0, cFat = 0;
 
             setup.slots.forEach(slot => {
@@ -340,12 +539,13 @@
                 const activeOption = options.find(o => o.id === activeId);
                 
                 if (activeOption) {
-                    const trackingKey = `${currentMode}_${slot.key}_${activeOption.id}`;
-                    if (consumedTracker[trackingKey]) {
-                        cCal += activeOption.cal;
-                        cPro += activeOption.pro;
-                        cCarb += activeOption.carb;
-                        cFat += activeOption.fat;
+                    const trackingKey = `${currentMode}_${slot.key}`;
+                    const legacyKey = `${currentMode}_${slot.key}_${activeOption.id}`;
+                    if (consumedTracker[trackingKey] || consumedTracker[legacyKey]) {
+                        cCal += Number(activeOption.cal || 0);
+                        cPro += Number(activeOption.pro || 0);
+                        cCarb += Number(activeOption.carb || 0);
+                        cFat += Number(activeOption.fat || 0);
                     }
                 }
             });
@@ -353,22 +553,25 @@
             const currentDayRecord = {
                 date: dateString,
                 mode: currentMode.toUpperCase(),
-                cal: cCal,
-                pro: cPro,
-                carb: cCarb,
-                fat: cFat,
+                cal: Math.round(cCal),
+                pro: Math.round(cPro),
+                carb: Math.round(cCarb),
+                fat: Math.round(cFat),
                 weight: userWeight
             };
 
-            historicalLogs.unshift(currentDayRecord); // Add to the top of the stack
-            if (historicalLogs.length > 30) historicalLogs.pop(); // Cap at rolling 30 records
+            historicalLogs.unshift(currentDayRecord);
+            if (historicalLogs.length > 30) historicalLogs.pop();
             
-            localStorage.setItem('pkitchen_history', JSON.stringify(historicalLogs));
+            try {
+                localStorage.setItem('pkitchen_history', JSON.stringify(historicalLogs));
+            } catch(e) {}
             renderHistoryLogTable();
         }
 
         function renderHistoryLogTable() {
             const container = document.getElementById('history-rows-box');
+            if (!container) return;
             container.innerHTML = "";
             
             if (historicalLogs.length === 0) {
@@ -392,170 +595,13 @@
             });
         }
 
-        function switchMode(mode) {
-            currentMode = mode;
-            const trBtn = document.getElementById('btn-training-day');
-            const reBtn = document.getElementById('btn-rest-day');
-            
-            if (mode === 'training') {
-                trBtn.className = "py-2.5 px-4 rounded-lg font-bold text-sm transition-all shadow-sm bg-white text-emerald-700 flex items-center justify-center gap-2";
-                reBtn.className = "py-2.5 px-4 rounded-lg font-bold text-sm transition-all text-slate-600 hover:text-slate-900 flex items-center justify-center gap-2";
-            } else {
-                reBtn.className = "py-2.5 px-4 rounded-lg font-bold text-sm transition-all shadow-sm bg-white text-emerald-700 flex items-center justify-center gap-2";
-                trBtn.className = "py-2.5 px-4 rounded-lg font-bold text-sm transition-all text-slate-600 hover:text-slate-900 flex items-center justify-center gap-2";
-            }
-
+        window.addEventListener('DOMContentLoaded', () => {
+            loadEngineState();
             renderActiveTimeline();
             calculateGlobalMetrics();
-            saveEngineState();
-        }
-
-        function renderActiveTimeline() {
-            const container = document.getElementById('dynamic-meals-box');
-            container.innerHTML = "";
-            const setup = timelines[currentMode];
-
-            setup.slots.forEach(slot => {
-                const options = optionsDatabase[slot.key] || [];
-                const activeId = variantsSelected[slot.key];
-                const activeOption = options.find(o => o.id === activeId) || options[0];
-                
-                if (!activeOption) return;
-                
-                const trackingKey = `${currentMode}_${slot.key}_${activeOption.id}`;
-                const isChecked = consumedTracker[trackingKey] || false;
-
-                let selectionDropdownHtml = `<select onchange="updateSlotVariant('${slot.key}', this.value)" class="bg-slate-100 border-0 text-slate-700 font-bold text-xs rounded-xl p-2 focus:outline-none w-full max-w-xs cursor-pointer">`;
-                options.forEach(opt => {
-                    selectionDropdownHtml += `<option value="${opt.id}" ${opt.id === activeOption.id ? 'selected' : ''}>${opt.label}</option>`;
-                });
-                selectionDropdownHtml += `</select>`;
-
-                const element = document.createElement('div');
-                element.className = `p-5 rounded-2xl border transition-all duration-300 ${isChecked ? 'bg-emerald-50/50 border-emerald-200 shadow-inner' : 'bg-white border-slate-200/80 shadow-sm'}`;
-                element.innerHTML = `
-                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-3">
-                        <div class="flex items-start gap-3">
-                            <button onclick="toggleMealState('${trackingKey}')" class="w-7 h-7 rounded-full flex items-center justify-center border-2 transition-all shrink-0 mt-0.5 ${isChecked ? 'bg-emerald-600 border-emerald-600 text-white' : 'border-slate-300 hover:border-emerald-500'}">
-                                ${isChecked ? '<i data-lucide="check" class="w-4 h-4"></i>' : ''}
-                            </button>
-                            <div>
-                                <div class="flex items-center gap-2 flex-wrap">
-                                    <span class="text-xxs font-bold text-slate-400 bg-slate-100 px-2 py-0.5 rounded">${slot.time}</span>
-                                    <h3 class="font-bold text-sm text-slate-800 ${isChecked ? 'line-through text-slate-400' : ''}">${slot.title}</h3>
-                                </div>
-                                <p class="text-xs text-slate-400 font-medium mt-0.5">${activeOption.note}</p>
-                            </div>
-                        </div>
-                        <div class="text-left sm:text-right pl-10 sm:pl-0 shrink-0">
-                            <span class="text-sm font-extrabold text-slate-800">${activeOption.cal} kcal</span>
-                            <div class="text-xxs font-bold text-slate-400 uppercase tracking-wider">${activeOption.pro}g P • ${activeOption.carb}g C • ${activeOption.fat}g F</div>
-                        </div>
-                    </div>
-                    <div class="pt-2 border-t border-slate-100 flex items-center justify-between gap-4 flex-wrap">
-                        <span class="text-xxs font-extrabold text-slate-400 uppercase tracking-wider">Modify Variant Archetype:</span>
-                        ${selectionDropdownHtml}
-                    </div>
-                `;
-                container.appendChild(element);
-            });
-            lucide.createIcons();
-        }
-
-        function updateSlotVariant(slotKey, newId) {
-            variantsSelected[slotKey] = newId;
-            renderActiveTimeline();
-            calculateGlobalMetrics();
-            saveEngineState();
-        }
-
-        function toggleMealState(trackingKey) {
-            consumedTracker[trackingKey] = !consumedTracker[trackingKey];
-            renderActiveTimeline();
-            calculateGlobalMetrics();
-            saveEngineState();
-        }
-
-        function calculateGlobalMetrics() {
-            const setup = timelines[currentMode];
-            let aggregateCal = 0, aggregatePro = 0, aggregateCarb = 0, aggregateFat = 0;
-
-            setup.slots.forEach(slot => {
-                const options = optionsDatabase[slot.key] || [];
-                const activeId = variantsSelected[slot.key];
-                const activeOption = options.find(o => o.id === activeId);
-                
-                if (activeOption) {
-                    const trackingKey = `${currentMode}_${slot.key}_${activeOption.id}`;
-                    if (consumedTracker[trackingKey]) {
-                        aggregateCal += activeOption.cal;
-                        aggregatePro += activeOption.pro;
-                        aggregateCarb += activeOption.carb;
-                        aggregateFat += activeOption.fat;
-                    }
-                }
-            });
-
-            document.getElementById('consumed-calories').innerText = aggregateCal;
-            document.getElementById('target-calories').innerText = setup.targetCalories;
-            document.getElementById('header-target-cal').innerText = setup.targetCalories;
-            document.getElementById('consumed-protein').innerText = aggregatePro;
-            document.getElementById('target-protein').innerText = setup.targetProtein;
-            document.getElementById('consumed-carbs').innerText = aggregateCarb;
-            document.getElementById('target-carbs').innerText = setup.targetCarbs;
-            document.getElementById('consumed-fats').innerText = aggregateFat;
-            document.getElementById('target-fats').innerText = setup.targetFats;
-
-            const pct = Math.min((aggregateCal / setup.targetCalories) * 100, 100);
-            const ring = document.getElementById('calorie-ring');
-            ring.style.strokeDashoffset = 440 - (pct / 100) * 440;
-
-            document.getElementById('bar-protein').style.width = Math.min((aggregatePro / setup.targetProtein) * 100, 100) + "%";
-            document.getElementById('bar-carbs').style.width = Math.min((aggregateCarb / setup.targetCarbs) * 100, 100) + "%";
-            document.getElementById('bar-fats').style.width = Math.min((aggregateFat / setup.targetFats) * 100, 100) + "%";
-        }
-
-        function logWeight() {
-            const input = document.getElementById('weight-input');
-            const val = parseFloat(input.value);
-            if (!isNaN(val) && val > 30) {
-                userWeight = val;
-                document.getElementById('header-weight').innerText = val.toFixed(1);
-                const variance = val - 62.0;
-                const varEl = document.getElementById('weight-variance');
-                varEl.innerText = (variance >= 0 ? "+" : "") + variance.toFixed(2) + " kg";
-                varEl.className = variance >= 0 ? "text-emerald-600 font-bold" : "text-rose-600 font-bold";
-                input.value = "";
-                saveEngineState();
-            }
-        }
-
-        function saveEngineState() {
-            localStorage.setItem('pkitchen_mode', currentMode);
-            localStorage.setItem('pkitchen_weight', userWeight.toString());
-            localStorage.setItem('pkitchen_consumed', JSON.stringify(consumedTracker));
-            localStorage.setItem('pkitchen_variants', JSON.stringify(variantsSelected));
-        }
-
-        function loadEngineState() {
-            if (localStorage.getItem('pkitchen_mode')) currentMode = localStorage.getItem('pkitchen_mode');
-            if (localStorage.getItem('pkitchen_weight')) {
-                userWeight = parseFloat(localStorage.getItem('pkitchen_weight'));
-                document.getElementById('header-weight').innerText = userWeight.toFixed(1);
-                const variance = userWeight - 62.0;
-                const varEl = document.getElementById('weight-variance');
-                varEl.innerText = (variance >= 0 ? "+" : "") + variance.toFixed(2) + " kg";
-                varEl.className = variance >= 0 ? "text-emerald-600 font-bold" : "text-rose-600 font-bold";
-            }
-            if (localStorage.getItem('pkitchen_consumed')) consumedTracker = JSON.parse(localStorage.getItem('pkitchen_consumed'));
-            if (localStorage.getItem('pkitchen_variants')) variantsSelected = JSON.parse(localStorage.getItem('pkitchen_variants'));
-            if (localStorage.getItem('pkitchen_history')) historicalLogs = JSON.parse(localStorage.getItem('pkitchen_history'));
-            
-            if (currentMode === 'rest') {
-                document.getElementById('btn-rest-day').className = "py-2.5 px-4 rounded-lg font-bold text-sm transition-all shadow-sm bg-white text-emerald-700 flex items-center justify-center gap-2";
-                document.getElementById('btn-training-day').className = "py-2.5 px-4 rounded-lg font-bold text-sm transition-all text-slate-600 hover:text-slate-900 flex items-center justify-center gap-2";
-            }
-        }
+            renderHistoryLogTable();
+            if (window.lucide) lucide.createIcons();
+        });
     </script>
 </body>
 </html>
